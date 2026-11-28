@@ -33,20 +33,11 @@
     "devices": "Enheter",
     "expand_sidebar": "Expandera sidofältet",
     "collapse_sidebar": "Fäll ihop sidofältet",
-    "donate": "Donera",
     "about": "Om"
   },
   "about": {
     "version": "Version",
     "build_date": "Byggdatum"
-  },
-  "donate": {
-    "title": "Stöd projektet",
-    "desc": "Om du har nytta av projektet får du gärna stödja utvecklingen. Ditt bidrag hjälper projektet att leva vidare!",
-    "github_sponsor": "Stöd via GitHub Sponsors",
-    "kofi": "Stöd via Ko-fi",
-    "afdian": "Stöd via Afadian",
-    "close": "Stäng"
   },
   "result": {
     "success": "Lyckades",

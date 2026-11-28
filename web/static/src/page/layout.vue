@@ -108,7 +108,7 @@
             </ul>
           </div>
 
-<div class="dropdown" :class="{ 'dropdown-hover': !isMobile, 'dropdown-open': isMobile && openMobileMenu === 'theme' }" @click="closeMobileMenu">
+          <div class="dropdown dropdown-end" :class="{ 'dropdown-hover': !isMobile, 'dropdown-open': isMobile && openMobileMenu === 'theme' }" @click="closeMobileMenu">
             <label tabindex="0" class="btn btn-ghost rounded-btn px-2 md:px-4"
               :aria-label="$t('nav.theme')"
               @click.stop="toggleMobileMenu('theme')"
@@ -129,13 +129,6 @@
                 </button>
               </li>
             </ul>
-          </div>
-
-          <div>
-            <a href="https://github.com/xcy960815/atvloadly" target="_blank">
-              <label tabindex="0" class="btn btn-ghost rounded-btn">
-                <GithubIcon class="w-5 h-5" /></label>
-            </a>
           </div>
         </nav>
       </div>
@@ -362,7 +355,6 @@ export default {
 import AppIcon from "@/assets/icons/app.svg";
 import SettingsIcon from "@/assets/icons/settings.svg";
 import WorldIcon from "@/assets/icons/world.svg";
-import GithubIcon from "@/assets/icons/github.svg";
 import AccountIcon from "@/assets/icons/person.svg";
 import OptionIcon from "@/assets/icons/slider.svg";
 import ToolsIcon from "@/assets/icons/tools.svg";

@@ -33,20 +33,11 @@
     "devices": "Uređaji",
     "expand_sidebar": "Proširi bočnu panel",
     "collapse_sidebar": "Skupi bočnu panel",
-    "donate": "Doniraj",
     "about": "O programu"
   },
   "about": {
     "version": "Verzija",
     "build_date": "Datum izrade"
-  },
-  "donate": {
-    "title": "Podrži projekat",
-    "desc": "Ako vam ovaj projekat koristi, razmislite o tome da podržite njegov razvoj. Vaša podrška pomaže da projekat nastavi da živi!",
-    "github_sponsor": "Podrži putem GitHub Sponsors",
-    "kofi": "Podrži putem Ko-fi",
-    "afdian": "Podrži putem Afadian",
-    "close": "Zatvori"
   },
   "result": {
     "success": "Uspešno",
