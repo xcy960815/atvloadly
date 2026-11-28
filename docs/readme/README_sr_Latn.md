@@ -76,8 +76,21 @@ atvloadly je veb-servis za instaliranje IPA aplikacija na Apple TV bez App Store
    ```
 
    **Docker Compose:**
+
+   Pri prvoj instalaciji preuzmite obe datoteke u novi direktorijum.
+
    ```sh
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
+   ```
+
+   Svako izdanje za Linux amd64 objavljuje se sa dve oznake, brojem verzije i oznakom `latest`. Compose podrazumevano koristi `latest`, koja prati nova izdanja. Da biste zadržali verziju 0.1.1, podesite `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1` u datoteci `.env`.
+
+   Nove instalacije čuvaju podatke u `/data/apps/atvloadly/data`. Pri nadogradnji podesite `DATA_DIR_PATH` u datoteci `.env` na postojeći direktorijum za podatke (ranije podrazumevano `/etc/atvloadly`) da biste sačuvali uparivanja i podatke o aplikacijama. Ako prelazite sa starog Compose servisa `atvloadly`, pre zamene Compose datoteke pokrenite `docker compose stop atvloadly` u starom direktorijumu da biste oslobodili port.
+
+   Za instalaciju ili ažuriranje pokrenite sledeće komande u direktorijumu za instalaciju.
+
+   ```sh
    docker compose pull
    docker compose up -d
    ```
@@ -117,7 +130,7 @@ Jedan besplatni Apple ID može da registruje do 10 aplikacija, dok istovremeno m
 
 - Isključite VPN, ponovo pokrenite Apple TV, uključite režim uparivanja i proverite da li alat za otkrivanje uređaja vidi servis `_remotepairing-manual-pairing._tcp`.
 - Po potrebi ponovo pokrenite `avahi-daemon`.
-- Ako je neophodno, pokušajte sa `privileged: true` u `docker-compose.yml` ili `--privileged` u `docker run` komandi, umesto `--security-opt seccomp:unconfined`.
+- Compose već koristi `privileged: true`. U komandi `docker run` možete pokušati da zamenite `--security-opt seccomp:unconfined` opcijom `--privileged`.
 
 **3. Prijavljivanje na Apple nalog ne uspeva.**
 

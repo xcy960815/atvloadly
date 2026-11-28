@@ -1,18 +1,24 @@
-version: '3.3'
 services:
-  atvloadly:
-    container_name: atvloadly
-    hostname: atvloadly
-    # Use the selfhost tag to follow releases with Watchtower.
-    image: ghcr.io/xcy960815/atvloadly:0.1.1
-    security_opt:
-      - seccomp:unconfined
-    volumes:
-      - /etc/atvloadly:/data
-      - /var/run/dbus:/var/run/dbus
-      - /var/run/avahi-daemon:/var/run/avahi-daemon 
+  atvloadly-container:
+    image: ${ATVLOADLY_IMAGE}
+    container_name: ${CONTAINER_NAME}
+    hostname: ${HOSTNAME}
+    restart: unless-stopped
+    privileged: true
     ports:
-      - 5533:80/tcp
+      - "${PORT_HTTP}:80/tcp"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ${DATA_DIR_PATH}:/data
+      - /var/run/avahi-daemon:/var/run/avahi-daemon
+      - /var/run/dbus:/var/run/dbus
+    networks:
+      - atvloadly-network
     ulimits:
       core: 0
-    restart: unless-stopped
+
+networks:
+  atvloadly-network:
+    name: ${NETWORK_NAME}
+    driver: bridge

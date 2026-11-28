@@ -196,10 +196,9 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
-          # Same rule as DockerHub: latest for stable tags, beta otherwise.
+          # Numeric releases in selfhost.yml publish the GHCR latest tag.
           tags: |
             type=ref,event=tag
-            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
             type=raw,value=beta,enable=${{ contains(github.ref_name, '-') }}
           flavor: |
             latest=false

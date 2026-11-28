@@ -77,8 +77,21 @@ atvloadly är en webbtjänst för sideloading av appar på Apple TV. Den använd
    ```
 
    **Docker Compose:**
+
+   Hämta båda filerna till en ny katalog vid första installationen.
+
+   ```sh
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
+
+   Varje version för Linux amd64 publiceras med två taggar, versionsnumret och `latest`. Compose använder som standard `latest`, som följer nya utgåvor. För att låsa versionen till 0.1.1 anger du `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1` i `.env`.
+
+   Nya installationer lagrar data i `/data/apps/atvloadly/data`. Vid uppgradering anger du din befintliga datakatalog i `DATA_DIR_PATH` i `.env` (tidigare standard var `/etc/atvloadly`) för att behålla parkopplingar och appuppgifter. Om du byter från den tidigare Compose-tjänsten `atvloadly`, kör `docker compose stop atvloadly` i den ursprungliga katalogen innan du ersätter Compose-filen så att porten frigörs.
+
+   Kör följande kommandon i installationskatalogen för att installera eller uppdatera.
+
+   ```sh
    docker compose pull
    docker compose up -d
    ```
@@ -123,7 +136,7 @@ Privata nycklar lagras krypterat med hjälp av en nyckelfil (`signing.key_file`,
 >
 > 2. Prova att starta om tjänsten `avahi-daemon`.
 >
-> 3. Prova vid behov `privileged: true` i `docker-compose.yml` eller `--privileged` i `docker run` i stället för `--security-opt seccomp:unconfined`.
+> 3. Compose använder redan `privileged: true`. Med `docker run` kan du prova att ersätta `--security-opt seccomp:unconfined` med `--privileged`.
 
 3. Det går inte att logga in på Apple-kontot
 

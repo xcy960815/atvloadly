@@ -77,8 +77,21 @@ atvloadly — веб-сервис для sideload-установки прило�
    ```
 
    **Docker Compose:**
+
+   Для первой установки скачайте оба файла в новый каталог.
+
+   ```sh
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
+
+   Каждый образ для Linux amd64 публикуется с двумя тегами: номером версии и `latest`. По умолчанию Compose использует `latest`, который указывает на последний выпуск. Чтобы закрепить версию 0.1.1, укажите `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1` в `.env`.
+
+   При новой установке данные хранятся в `/data/apps/atvloadly/data`. При обновлении укажите в `.env` прежний каталог в переменной `DATA_DIR_PATH` (ранее по умолчанию `/etc/atvloadly`), чтобы сохранить сопряжения и записи приложений. Если вы переходите со старого сервиса Compose с именем `atvloadly`, перед заменой файла Compose выполните `docker compose stop atvloadly` в прежнем каталоге, чтобы освободить порт.
+
+   Для установки или обновления выполните в каталоге развёртывания следующие команды.
+
+   ```sh
    docker compose pull
    docker compose up -d
    ```
@@ -123,7 +136,7 @@ atvloadly — веб-сервис для sideload-установки прило�
 >
 > 2. Попробуйте перезапустить службу `avahi-daemon`.
 >
-> 3. Попробуйте использовать `privileged: true` в docker-compose.yml или `--privileged` в команде docker run вместо `--security-opt seccomp:unconfined`.
+> 3. В Compose уже задано `privileged: true`. Если используете `docker run`, попробуйте заменить `--security-opt seccomp:unconfined` на `--privileged`.
 
 3. Не удаётся войти в Apple-аккаунт
 

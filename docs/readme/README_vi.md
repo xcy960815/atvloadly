@@ -77,8 +77,21 @@ atvloadly là một dịch vụ web hỗ trợ sideload ứng dụng lên Apple 
    ```
 
    **Docker Compose:**
+
+   Khi cài đặt lần đầu, tải cả hai tệp vào một thư mục mới.
+
+   ```sh
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
+
+   Mỗi bản phát hành cho Linux amd64 có hai thẻ ảnh Docker, số phiên bản và `latest`. Theo mặc định, Compose dùng thẻ `latest` để theo dõi các bản phát hành mới. Để cố định phiên bản 0.1.1, đặt `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1` trong tệp `.env`.
+
+   Bản cài đặt mới lưu dữ liệu trong `/data/apps/atvloadly/data`. Khi nâng cấp, đặt `DATA_DIR_PATH` trong `.env` trỏ đến thư mục dữ liệu hiện có (trước đây mặc định là `/etc/atvloadly`) để giữ thông tin ghép đôi và danh sách ứng dụng. Nếu chuyển từ dịch vụ Compose cũ có tên `atvloadly`, hãy chạy `docker compose stop atvloadly` trong thư mục cũ trước khi thay tệp Compose để giải phóng cổng.
+
+   Chạy các lệnh sau trong thư mục triển khai để cài đặt hoặc cập nhật.
+
+   ```sh
    docker compose pull
    docker compose up -d
    ```
@@ -121,7 +134,7 @@ Khóa riêng tư (private key) được lưu ở dạng mã hóa bằng một fi
 >
 > 2. Thử khởi động lại dịch vụ `avahi-daemon`.
 >
-> 3. Thử dùng `privileged: true` trong file docker-compose.yml, hoặc `--privileged` trong lệnh docker run, thay cho `--security-opt seccomp:unconfined`.
+> 3. Compose đã bật `privileged: true`. Nếu dùng `docker run`, hãy thử thay `--security-opt seccomp:unconfined` bằng `--privileged`.
 
 3. Không đăng nhập được tài khoản Apple
 

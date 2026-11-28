@@ -82,8 +82,21 @@ atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通�
    ```
 
    **Docker Compose:**
+
+   首次部署时，将以下两个文件下载到新目录。
+
+   ```sh
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
+
+   每个 Linux amd64 版本的镜像同时发布版本号标签和 `latest` 标签。Compose 默认使用 `latest` 跟随新版本。要固定使用 0.1.1，在 `.env` 中设置 `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1`。
+
+   新部署的数据目录默认为 `/data/apps/atvloadly/data`。升级旧部署时，将 `.env` 中的 `DATA_DIR_PATH` 指向原数据目录（旧默认值为 `/etc/atvloadly`），即可继续使用已有的设备配对和应用记录。如果旧 Compose 服务名为 `atvloadly`，请在替换编排文件前，在原目录执行 `docker compose stop atvloadly` 释放端口。
+
+   在部署目录中运行以下命令即可安装或更新。
+
+   ```sh
    docker compose pull
    docker compose up -d
    ```
@@ -126,7 +139,7 @@ atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通�
 >
 > 2. 尝试重启 `avahi-daemon` 服务
 >
-> 3. 可以尝试在 docker-compose.yml 中使用 `privileged: true` 或在 docker run 命令中使用 `--privileged` 替代 `--security-opt seccomp:unconfined`。
+> 3. Compose 已启用 `privileged: true`。如果使用 `docker run`，可尝试将 `--security-opt seccomp:unconfined` 改为 `--privileged`。
 
 3、登陆苹果帐号失败
 

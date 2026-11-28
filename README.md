@@ -25,7 +25,7 @@ atvloadly is a web service that supports sideloading app on Apple TV. It uses [I
 
 This fork includes an optional per-app Apple TV restart after a full installation or source update. Enable the restart switch on the installation form for the apps that need it. Profile refreshes leave the TV running.
 
-The included Compose file uses the fork's versioned Linux amd64 image. Start it with `docker compose up -d`. To publish a new image, push a three-part numeric tag such as `0.1.1` on the maintenance branch. The Self-hosted Docker image workflow tests the code and publishes `ghcr.io/xcy960815/atvloadly` with that exact tag. Update the deployment's image reference when ready to upgrade.
+To publish a new image, push a three-part numeric tag such as `0.1.1` on the maintenance branch. The Self-hosted Docker image workflow tests the code and pushes the Linux amd64 image to `ghcr.io/xcy960815/atvloadly`.
 
 ## Features
 
@@ -85,8 +85,21 @@ Docker images built from this version include the device client. When running th
    ```
 
    **Docker Compose:**
+
+   For a new deployment, download both files into a new directory.
+
+   ```sh
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
+
+   Each Linux amd64 release has two image tags, its version and `latest`. Compose defaults to `latest`, which follows new releases. To pin version 0.1.1, set `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1` in `.env`.
+
+   New deployments store data in `/data/apps/atvloadly/data`. When upgrading, set `DATA_DIR_PATH` in `.env` to your existing data directory (previously `/etc/atvloadly` by default) to reuse paired devices and apps. If migrating from the old Compose service named `atvloadly`, run `docker compose stop atvloadly` in its directory before replacing the Compose file to free the host port.
+
+   Run these commands from the deployment directory to install or update.
+
+   ```sh
    docker compose pull
    docker compose up -d
    ```
@@ -129,7 +142,7 @@ The private keys are stored encrypted with a deployment key file (`signing.key_f
 >
 > 2. Try restarting the `avahi-daemon` service.
 >
-> 3. Try using `privileged: true` in your docker-compose.yml or `--privileged` in your docker run command instead of `--security-opt seccomp:unconfined`.
+> 3. Compose already uses `privileged: true`. With `docker run`, try replacing `--security-opt seccomp:unconfined` with `--privileged`.
 
 3. Failed to log in to Apple account
 
