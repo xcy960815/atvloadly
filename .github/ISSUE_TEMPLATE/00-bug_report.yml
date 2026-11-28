@@ -9,7 +9,7 @@ body:
         You must check all the following, otherwise your request may be closed directly.
       options:
         - label: |
-            I have read and confirm that this is not related to [FAQ](https://github.com/bitxeno/atvloadly/wiki/FAQ) issues.
+            I have read and confirm that this is not related to [FAQ](https://github.com/xcy960815/atvloadly#faq) issues.
         - label: |
             I confirm there are no duplicate issues or discussions.
         - label: |

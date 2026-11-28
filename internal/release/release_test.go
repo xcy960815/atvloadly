@@ -41,7 +41,7 @@ func TestCheckNotifiesOncePerRelease(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"tag_name":"v0.9.0","html_url":"https://github.com/bitxeno/atvloadly/releases/tag/v0.9.0"}`))
+		_, _ = w.Write([]byte(`{"tag_name":"v0.9.0","html_url":"https://github.com/xcy960815/atvloadly/releases/tag/v0.9.0"}`))
 	}))
 	defer server.Close()
 

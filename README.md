@@ -8,11 +8,10 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/bitxeno/atvloadly/releases)
-[![release](https://img.shields.io/docker/v/bitxeno/atvloadly?label=docker%20latest&sort=semver)](https://hub.docker.com/r/bitxeno/atvloadly)
-[![Docker Image Size](https://img.shields.io/docker/image-size/bitxeno/atvloadly)](https://hub.docker.com/r/bitxeno/atvloadly)
-[![Docker Pulls](https://img.shields.io/docker/pulls/bitxeno/atvloadly)](https://hub.docker.com/r/bitxeno/atvloadly)
-[![license](https://img.shields.io/github/license/bitxeno/atvloadly)](https://github.com/bitxeno/atvloadly/blob/master/LICENSE)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
+[![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
+[![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
 
 </div>
 
@@ -94,15 +93,11 @@ Docker images built from this version include the device client. For standalone 
 
 ### Desktop app (macOS / Windows)
 
-**macOS 15+ (recommended, Homebrew):**
+Download the desktop build from [Releases](https://github.com/xcy960815/atvloadly/releases).
 
-```
-brew install --cask bitxeno/tap/atvloadly
-```
+**macOS 15+:** open the `.dmg` and move `atvloadly.app` into Applications.
 
-**Windows 10/11 (x64 / arm64):**
-
-Download and run the installer (`.exe`) from [Releases](https://github.com/bitxeno/atvloadly/releases).
+**Windows 10/11 (x64 / arm64):** run the installer (`.exe`).
 
 
 
@@ -173,7 +168,7 @@ The private keys are stored encrypted with a deployment key file (`signing.key_f
 
 ## How to build
 
-[>> wiki](https://github.com/bitxeno/atvloadly/wiki/How-to-build)
+[>> wiki](https://github.com/xcy960815/atvloadly/wiki/How-to-build)
 
 ## Credits
 

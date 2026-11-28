@@ -11,7 +11,7 @@ import { defineConfig } from "mygo-cli";
 // to exist by then or the build fails on a clean checkout.
 export default defineConfig({
   name: "atvloadly",
-  identifier: "com.bitxeno.atvloadly",
+  identifier: "com.xcy960815.atvloadly",
   // CI passes the release tag (vX.Y.Z) or a nightly label; the DMG name and
   // Info.plist carry the bare version.
   version: process.env.VERSION ? process.env.VERSION.replace(/^v/, "") : "1.0.0",

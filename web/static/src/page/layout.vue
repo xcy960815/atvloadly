@@ -71,14 +71,6 @@
                 </router-link>
               </li>
               <li>
-                <button @click="showDonateModal = true">
-                  <span class="w-5">
-                    <DonateThumbIcon />
-                  </span>
-                  {{ $t("nav.donate") }}
-                </button>
-              </li>
-              <li>
                 <button @click="showAboutModal = true">
                   <span class="inline-flex h-5 w-5 items-center justify-center">
                     <HelpIcon class="h-5 w-5" />
@@ -140,7 +132,7 @@
           </div>
 
           <div>
-            <a href="https://github.com/bitxeno/atvloadly" target="_blank">
+            <a href="https://github.com/xcy960815/atvloadly" target="_blank">
               <label tabindex="0" class="btn btn-ghost rounded-btn">
                 <GithubIcon class="w-5 h-5" /></label>
             </a>
@@ -177,34 +169,6 @@
         />
       </div>
     </Teleport>
-
-    <!-- Donate Modal -->
-    <div v-if="showDonateModal" class="modal modal-open modal-middle" @click.self="showDonateModal = false">
-      <div class="modal-box relative">
-        <label @click="showDonateModal = false" class="btn btn-sm btn-circle absolute right-2 top-2">✕</label>
-        <h3 class="font-bold text-lg flex items-center gap-2">
-          <LikeIcon class="w-6 h-6 text-red-500" />
-          {{ $t("donate.title") }}
-        </h3>
-        <p class="py-4 text-base-content/70">
-          {{ $t("donate.desc") }}
-        </p>
-        <div class="flex flex-col gap-3 w-full mt-2">
-           <a href="https://github.com/sponsors/bitxeno" target="_blank" class="btn border-none w-full normal-case text-lg gap-2 text-white hover:opacity-90" style="background-color: #ea4aaa;">
-             <GithubIcon class="w-6 h-6" />
-             {{ $t("donate.github_sponsor") }}
-           </a>
-           <a href="https://ko-fi.com/bitxeno" target="_blank" class="btn border-none w-full normal-case text-lg gap-2 text-white hover:opacity-90" style="background-color: #29abe0;">
-             <KofiIcon class="w-6 h-6" />
-             {{ $t("donate.kofi") }}
-           </a>
-           <a href="https://ifdian.net/a/bitxeno" target="_blank" class="btn border-none w-full normal-case text-lg gap-2 text-white hover:opacity-90" style="background-color: #946ce6;">
-             <AfdianIcon class="w-6 h-6" />
-             {{ $t("donate.afdian") }}
-           </a>
-        </div>
-      </div>
-    </div>
 
     <div v-if="showAboutModal" class="modal modal-open modal-middle" @click.self="showAboutModal = false">
       <div class="modal-box relative overflow-hidden border border-base-300 bg-gradient-to-br from-base-100 via-base-100 to-info/10 shadow-2xl">
@@ -251,7 +215,6 @@ export default {
       openMobileMenu: null,
       themePreference: "light",
       colorSchemeQuery: null,
-      showDonateModal: false,
       showAboutModal: false,
       appVersion: "unknown",
       buildDate: "unknown",
@@ -402,10 +365,6 @@ import WorldIcon from "@/assets/icons/world.svg";
 import GithubIcon from "@/assets/icons/github.svg";
 import AccountIcon from "@/assets/icons/person.svg";
 import OptionIcon from "@/assets/icons/slider.svg";
-import LikeIcon from "@/assets/icons/like.svg";
-import DonateThumbIcon from "@/assets/icons/donate-thumb.svg";
-import AfdianIcon from "@/assets/icons/afdian.svg";
-import KofiIcon from "@/assets/icons/kofi.svg";
 import ToolsIcon from "@/assets/icons/tools.svg";
 import FlaskIcon from "@/assets/icons/flask.svg";
 import HelpIcon from "@/assets/icons/help.svg";

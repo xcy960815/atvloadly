@@ -18,7 +18,7 @@ import (
 )
 
 // Repo is the GitHub repository that publishes atvloadly releases.
-const Repo = "bitxeno/atvloadly"
+const Repo = "xcy960815/atvloadly"
 
 const requestTimeout = 30 * time.Second
 

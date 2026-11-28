@@ -8,11 +8,10 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/bitxeno/atvloadly/releases)
-[![release](https://img.shields.io/docker/v/bitxeno/atvloadly?label=docker%20latest&sort=semver)](https://hub.docker.com/r/bitxeno/atvloadly)
-[![Docker Image Size](https://img.shields.io/docker/image-size/bitxeno/atvloadly)](https://hub.docker.com/r/bitxeno/atvloadly)
-[![Docker Pulls](https://img.shields.io/docker/pulls/bitxeno/atvloadly)](https://hub.docker.com/r/bitxeno/atvloadly)
-[![license](https://img.shields.io/github/license/bitxeno/atvloadly)](https://github.com/bitxeno/atvloadly/blob/master/LICENSE)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
+[![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
+[![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
 
 </div>
 
@@ -91,15 +90,11 @@ atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通�
 
 ### 桌面版（macOS / Windows）
 
-**macOS 15+（推荐，Homebrew）：**
+从 [Releases](https://github.com/xcy960815/atvloadly/releases) 下载桌面版。
 
-```
-brew install --cask bitxeno/tap/atvloadly
-```
+**macOS 15+：** 打开 `.dmg`，把 `atvloadly.app` 拖进“应用程序”。
 
-**Windows 10/11（x64 / arm64）：**
-
-从 [Releases](https://github.com/bitxeno/atvloadly/releases) 下载并运行安装包（`.exe`）。
+**Windows 10/11（x64 / arm64）：** 运行安装包（`.exe`）。
 
 
 ## 使用方法
@@ -168,12 +163,12 @@ brew install --cask bitxeno/tap/atvloadly
 
 ## 推荐开源 App
 
-[>> wiki](https://github.com/bitxeno/atvloadly/wiki/AppleTV-App)
+[>> wiki](https://github.com/xcy960815/atvloadly/wiki/AppleTV-App)
 
 
 ## 如何开发编译
 
-[>> wiki](https://github.com/bitxeno/atvloadly/wiki/How-to-build)
+[>> wiki](https://github.com/xcy960815/atvloadly/wiki/How-to-build)
 
 ## 致谢
 

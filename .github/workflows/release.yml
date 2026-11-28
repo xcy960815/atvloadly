@@ -308,11 +308,9 @@ jobs:
             COMMIT=${{needs.build.outputs.COMMIT}}
 
   # One release holding the server tarballs, the macOS DMG and the Windows
-  # installers. The macOS DMG is also pushed as a Homebrew cask to the
-  # bitxeno/homebrew-tap repo (secrets HOMEBREW_TAP_TOKEN with contents:write
-  # on that repo); the cask strips the quarantine xattr post-install and fixes
-  # the bundled plumesign's exec bit, so `brew install --cask
-  # bitxeno/tap/atvloadly` works without Gatekeeper friction.
+  # installers. When HOMEBREW_TAP_REPO and HOMEBREW_TAP_TOKEN are set, the
+  # macOS DMG is also pushed as a Homebrew cask to that tap. The cask strips
+  # the quarantine xattr post-install and fixes the bundled plumesign's exec bit.
   release:
     name: Publish release
     needs: [build, desktop]
@@ -354,7 +352,6 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
           echo "CASK_TOKEN=$CASK_TOKEN" >> "$GITHUB_OUTPUT"
           echo "CASK_FILE=$CASK_TOKEN.rb" >> "$GITHUB_OUTPUT"
-          echo "CASK_REF=bitxeno/tap/$CASK_TOKEN" >> "$GITHUB_OUTPUT"
 
       - name: Compress server builds
         run: cd ./build && for i in *; do tar -czf $i.tar.gz $i; done && cd ..
@@ -408,11 +405,22 @@ jobs:
       - name: Append macOS install note
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAP_REPO: ${{ secrets.HOMEBREW_TAP_REPO }}
+          CASK_TOKEN: ${{ steps.version.outputs.CASK_TOKEN }}
         run: |
           set -euo pipefail
           # -R, because this job never checks the repository out: gh has no
           # other way to know which repository the release lives in.
-          note="$(printf '\n\n> **macOS install**\n>\n> Homebrew: `brew install --cask %s`\n>\n> Or download the DMG, drag `atvloadly.app` into Applications, then run once:\n> `sudo xattr -dr com.apple.quarantine /Applications/atvloadly.app`' "${{ steps.version.outputs.CASK_REF }}")"
+          # HOMEBREW_TAP_REPO is owner/homebrew-tap; the brew tap name drops
+          # the homebrew- prefix.
+          brew=""
+          if [ -n "$TAP_REPO" ]; then
+            owner="${TAP_REPO%%/*}"
+            name="${TAP_REPO#*/}"
+            name="${name#homebrew-}"
+            brew="$(printf '> Homebrew: `brew install --cask %s/%s/%s`\n>\n' "$owner" "$name" "$CASK_TOKEN")"
+          fi
+          note="$(printf '\n\n> **macOS install**\n>\n%s> Download the DMG, drag `atvloadly.app` into Applications, then run once:\n> `sudo xattr -dr com.apple.quarantine /Applications/atvloadly.app`' "$brew")"
           body="$(gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --json body -q .body)"
           gh release edit "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --notes "${body}${note}"
 

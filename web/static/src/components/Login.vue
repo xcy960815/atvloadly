@@ -18,7 +18,7 @@
             >
               <a
                 class="link link-hover"
-                href="https://github.com/bitxeno/atvloadly/wiki/Setup-burned-account-to-receive-2FA-on-a-trusted-device"
+                href="https://github.com/xcy960815/atvloadly#getting-started"
                 target="_blank"
                 rel="noopener noreferrer"
               >{{ $t("install.login_modal.setup_2fa_help") }}</a>
