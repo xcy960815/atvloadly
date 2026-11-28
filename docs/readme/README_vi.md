@@ -8,7 +8,7 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt-989898)](https://github.com/xcy960815/atvloadly/releases)
 [![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
 [![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
 [![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
@@ -21,11 +21,11 @@
 
 </div>
 
-atvloadly là một dịch vụ web hỗ trợ sideload ứng dụng lên Apple TV. Dịch vụ dùng [Impactor](https://github.com/claration/Impactor) làm công nghệ nền để sideload và tự động làm mới ứng dụng để ứng dụng luôn dùng được lâu dài. atvloadly có thể chạy dưới dạng dịch vụ Docker trên Linux/OpenWrt, hoặc dưới dạng ứng dụng desktop gốc trên macOS và Windows.
+atvloadly là một dịch vụ web hỗ trợ sideload ứng dụng lên Apple TV. Dịch vụ dùng [Impactor](https://github.com/claration/Impactor) làm công nghệ nền để sideload và tự động làm mới ứng dụng để ứng dụng luôn dùng được lâu dài. atvloadly có thể chạy dưới dạng dịch vụ Docker trên Linux/OpenWrt.
 
 ## Tính năng
 
-* Chạy bằng Docker (Linux/OpenWrt) hoặc ứng dụng desktop gốc (macOS / Windows)
+* Chạy bằng Docker (Linux/OpenWrt)
 * Hỗ trợ ghép đôi (pair) với AppleTV
 * Hỗ trợ tự động làm mới ứng dụng
 * Hỗ trợ theo dõi bản phát hành trên GitHub / nguồn AltStore, cập nhật ứng dụng thủ công hoặc tự động
@@ -83,16 +83,6 @@ atvloadly là một dịch vụ web hỗ trợ sideload ứng dụng lên Apple 
    docker compose up -d
    ```
 
-### Ứng dụng desktop (macOS / Windows)
-
-Tải bản desktop từ trang [Releases](https://github.com/xcy960815/atvloadly/releases).
-
-**macOS 15+:** mở tệp `.dmg` và kéo `atvloadly.app` vào Applications.
-
-**Windows 10/11 (x64 / arm64):** chạy trình cài đặt (`.exe`).
-
-
-
 ## Bắt đầu sử dụng
 
 ### Chuẩn bị (rất quan trọng‼️)
@@ -132,8 +122,6 @@ Khóa riêng tư (private key) được lưu ở dạng mã hóa bằng một fi
 > 2. Thử khởi động lại dịch vụ `avahi-daemon`.
 >
 > 3. Thử dùng `privileged: true` trong file docker-compose.yml, hoặc `--privileged` trong lệnh docker run, thay cho `--security-opt seccomp:unconfined`.
->
-> 4. Ứng dụng desktop (macOS / Windows) không dùng avahi-daemon: hãy kiểm tra Apple TV có cùng mạng với máy không, và tường lửa trên máy có cho phép ứng dụng dùng mDNS không.
 
 3. Không đăng nhập được tài khoản Apple
 

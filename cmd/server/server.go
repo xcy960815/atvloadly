@@ -56,20 +56,13 @@ func action(c *cli.Context) error {
 		v := c.Bool("zeroconf")
 		zeroconf = &v
 	}
-	_, stop, err := bootstrap.Run(bootstrap.Options{
+	return bootstrap.Run(bootstrap.Options{
 		ConfigFile: c.String("config"),
 		Debug:      c.Bool("debug"),
 		Trace:      c.Bool("verbose"),
 		Port:       c.Int("port"),
 		Zeroconf:   zeroconf,
 	})
-	if err != nil {
-		return err
-	}
-	defer stop()
-
-	// The web server serves until the process is interrupted.
-	select {}
 }
 
 func printVersion() {

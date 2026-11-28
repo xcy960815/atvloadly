@@ -30,9 +30,6 @@ atvloadly is a web service for sideloading apps on Apple TV, built with Go + Fib
   - Depends on `avahi-daemon` service for device discovery
   - Requires `usbmuxd2` for iOS device communication
   - Docker image based on Ubuntu 22.04 ([Dockerfile](Dockerfile))
-- **Desktop app** (`desktop/`, mygo menu-bar shell): macOS 12+ and Windows 10/11 (x64 / arm64)
-  - Bundles the server and `plumesign`; no Docker or `avahi-daemon`
-  - Discovers devices over mDNS ([device_manager_mdns.go](internal/manager/device_manager_mdns.go)) instead of avahi/D-Bus
 
 ## Development Workflow
 
@@ -103,7 +100,7 @@ cmd := exec.Command("plumesign", "check", "afc", "--udid", udid)
 
 ### Device Discovery
 - Linux: Communicates with `avahi-daemon` via D-Bus ([device_manager_avahi.go](internal/manager/device_manager_avahi.go))
-- Fallback: Uses `grandcat/zeroconf` mDNS library ([device_manager_mdns.go](internal/manager/device_manager_mdns.go))
+- Non-Linux servers use `betamos/zeroconf` for mDNS discovery ([device_manager_mdns.go](internal/manager/device_manager_mdns.go)).
 
 ### IPA Parsing
 - Uses `iineva/ipa-server` library to extract metadata ([internal/ipa/](internal/ipa/))

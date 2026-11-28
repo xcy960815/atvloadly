@@ -22,8 +22,6 @@ body:
       options:
         - Docker (Linux)
         - Docker (OpenWrt)
-        - Desktop app (macOS)
-        - Desktop app (Windows)
       default: 0
     validations:
       required: true

@@ -1,24 +1,5 @@
 {
     "language": "en",
-    "tray": {
-        "open_browser": "Open in Browser",
-        "open_log": "Open Log File",
-        "open_at_login": "Open at Login",
-        "settings": "Settings",
-        "settings_title": "Settings",
-        "settings_description": "Changes take effect after restarting the app.",
-        "settings_port_label": "Server Port",
-        "settings_lan_label": "Allow LAN Access",
-        "settings_lan_help": "Also accept connections from this local network (IPv4).",
-        "settings_save": "Save",
-        "settings_cancel": "Cancel",
-        "settings_saved": "Settings saved. Restart the app to apply them.",
-        "settings_invalid_port": "Enter a valid TCP port between 1 and 65535.",
-        "settings_save_error": "Could not save the settings.",
-        "quit": "Quit",
-        "update_available": "Update Available: {{.version}}",
-        "update_notification": "You are running {{.current}}. Click to view the release."
-    },
     "common": {
         "loading": "Loading...",
         "button": {
@@ -482,7 +463,7 @@
             },
             "release_notify": {
                 "label": "New atvloadly releases",
-                "tips": "Notify when a new version of atvloadly is released. Uses the notification channel above, and on the desktop app a system notification."
+                "tips": "Send a notification through the channel above when a new version of atvloadly is released."
             },
             "github_token": {
                 "label": "GitHub Token",

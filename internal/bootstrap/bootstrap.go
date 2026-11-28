@@ -1,12 +1,7 @@
-// Package bootstrap starts the atvloadly service: the initialization sequence
-// of the server command, without the command line. The server command and the
-// desktop app both run it, and the desktop app serves the web app on the
-// listener it returns.
+// Package bootstrap initializes the atvloadly web service.
 package bootstrap
 
 import (
-	"fmt"
-	"net"
 	"path/filepath"
 
 	"github.com/bitxeno/atvloadly/internal/app"
@@ -29,28 +24,18 @@ type Options struct {
 	// Trace turns on trace logging and sql logging; implies Debug.
 	Trace bool
 	// Port overrides conf.Server.Port; zero keeps the configured port.
-	// Port -1 binds a random free port instead.
+	// A negative value binds a random free port on loopback.
 	Port int
-	// ListenAddr overrides conf.Server.ListenAddr.
-	ListenAddr string
 	// Zeroconf overrides conf.Zeroconf (mDNS device discovery) when set; nil
 	// keeps the value from the config file or ZEROCONF_ENABLED.
 	Zeroconf *bool
-	// DataDir overrides conf.Server.DataDir, the directory holding the
-	// database, settings, keys and logs; empty keeps the configured dir.
-	DataDir string
 }
 
-// Run initializes the service and serves the web app. It returns after the
-// listener is bound (the service keeps running in the background); stop shuts
-// the listener down and returns once the web app has stopped.
-func Run(opts Options) (addr string, stop func(), err error) {
+// Run initializes the service and serves the web app until the server stops.
+func Run(opts Options) error {
 	conf, err := app.InitConfig(opts.ConfigFile, opts.Debug)
 	if err != nil {
-		return "", nil, err
-	}
-	if opts.DataDir != "" {
-		conf.Server.DataDir = opts.DataDir
+		return err
 	}
 	// The command-line flag has the highest precedence over the config file
 	// and ZEROCONF_ENABLED, both of which InitConfig already applied.
@@ -59,7 +44,7 @@ func Run(opts Options) (addr string, stop func(), err error) {
 	}
 	settings, err := app.InitSettings(conf, opts.Debug)
 	if err != nil {
-		return "", nil, err
+		return err
 	}
 
 	if opts.Trace {
@@ -70,13 +55,13 @@ func Run(opts Options) (addr string, stop func(), err error) {
 		conf.Db.Debug = true
 	}
 	if err := app.InitLogger(conf); err != nil {
-		return "", nil, err
+		return err
 	}
 
 	app.InitLanguage(settings.App.Language)
 
 	if err := app.InitDb(conf); err != nil {
-		return "", nil, err
+		return err
 	}
 	initSigning(conf)
 	initSecrets(conf)
@@ -89,46 +74,20 @@ func Run(opts Options) (addr string, stop func(), err error) {
 	// start jobs
 	_ = task.ScheduleRefreshApps()
 	manager.StartDeviceManager()
+	defer manager.StopDeviceManager()
 	// The scheduler repeats the release check with the update check interval.
 	if app.Settings.Update.CheckInterval > 0 {
 		go task.CheckRelease()
 	}
 
-	port := conf.Server.Port
+	addr, port := conf.Server.ListenAddr, conf.Server.Port
 	if opts.Port > 0 {
 		port = opts.Port
 	}
-	listenAddr := conf.Server.ListenAddr
-	if opts.ListenAddr != "" {
-		listenAddr = opts.ListenAddr
-	}
-	addr = fmt.Sprintf("%s:%d", listenAddr, port)
 	if opts.Port < 0 {
-		// A random free port on loopback: the desktop app is not a network
-		// service and must not collide with anything already listening.
-		addr = "127.0.0.1:0"
+		addr, port = "127.0.0.1", 0
 	}
-	listener, err := net.Listen("tcp", addr)
-	if err != nil {
-		return "", nil, err
-	}
-	serving := make(chan struct{})
-	go func() {
-		defer close(serving)
-		if err := web.RunListener(listener); err != nil {
-			log.Error(err.Error())
-		}
-	}()
-
-	stopped := make(chan struct{})
-	go func() {
-		<-stopped
-		manager.StopDeviceManager()
-		_ = listener.Close()
-		<-serving
-	}()
-
-	return listener.Addr().String(), func() { close(stopped) }, nil
+	return web.Run(addr, port)
 }
 
 // initSigning configures the external certificate signing mode and removes

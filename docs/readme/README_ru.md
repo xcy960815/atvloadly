@@ -8,7 +8,7 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt-989898)](https://github.com/xcy960815/atvloadly/releases)
 [![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
 [![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
 [![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
@@ -21,11 +21,11 @@
 
 </div>
 
-atvloadly — веб-сервис для sideload-установки приложений на Apple TV. В его основе лежит технология [Impactor](https://github.com/claration/Impactor), а сервис автоматически продлевает подпись приложений, чтобы они оставались доступны долгое время. Работает как Docker-сервис на Linux/OpenWrt или как нативное настольное приложение на macOS и Windows.
+atvloadly — веб-сервис для sideload-установки приложений на Apple TV. В его основе лежит технология [Impactor](https://github.com/claration/Impactor), а сервис автоматически продлевает подпись приложений, чтобы они оставались доступны долгое время. Работает как Docker-сервис на Linux/OpenWrt.
 
 ## Возможности
 
-* Запуск в Docker (Linux/OpenWrt) или нативное настольное приложение (macOS / Windows)
+* Запуск в Docker (Linux/OpenWrt)
 * Поддержка сопряжения с Apple TV
 * Автоматическое продление подписи приложений
 * Отслеживание релизов GitHub и источников AltStore с ручным или автоматическим обновлением приложений
@@ -83,14 +83,6 @@ atvloadly — веб-сервис для sideload-установки прило�
    docker compose up -d
    ```
 
-### Настольное приложение (macOS / Windows)
-
-Скачайте сборку для компьютера со страницы [Releases](https://github.com/xcy960815/atvloadly/releases).
-
-**macOS 15+:** откройте `.dmg` и перенесите `atvloadly.app` в Applications.
-
-**Windows 10/11 (x64 / arm64):** запустите установщик (`.exe`).
-
 ## Начало работы
 
 ### Подготовка (очень важно‼️)
@@ -132,8 +124,6 @@ atvloadly — веб-сервис для sideload-установки прило�
 > 2. Попробуйте перезапустить службу `avahi-daemon`.
 >
 > 3. Попробуйте использовать `privileged: true` в docker-compose.yml или `--privileged` в команде docker run вместо `--security-opt seccomp:unconfined`.
->
-> 4. В настольном приложении (macOS / Windows) avahi-daemon не используется: проверьте, что Apple TV находится в той же сети, а локальный брандмауэр разрешает приложению использовать mDNS.
 
 3. Не удаётся войти в Apple-аккаунт
 

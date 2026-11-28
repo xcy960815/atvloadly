@@ -8,7 +8,7 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt-989898)](https://github.com/xcy960815/atvloadly/releases)
 [![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
 [![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
 [![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
@@ -21,12 +21,12 @@
 
 </div>
 
-atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通过使用 [PlumeImpactor](https://github.com/khcrysalis/PlumeImpactor) 实现侧载，并会自动刷新 App 以保证其长期可用性。它既可以作为 Docker 服务运行在 Linux/OpenWrt 上，也可以作为原生桌面应用运行在 macOS 与 Windows 上。
+atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通过使用 [PlumeImpactor](https://github.com/khcrysalis/PlumeImpactor) 实现侧载，并会自动刷新 App 以保证其长期可用性。服务通过 Docker 运行在 Linux/OpenWrt 上。
 
 
 ## 主要功能
 
-* docker 运行 (Linux/OpenWrt) 或原生桌面应用 (macOS / Windows)
+* 支持在 Linux/OpenWrt 上通过 Docker 部署
 * 支持 AppleTV 配对
 * 支持自动刷新 app
 * 支持跟踪 GitHub Releases / AltStore 源，手动或自动更新 app
@@ -46,7 +46,7 @@ atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通�
 
 在 Apple TV 的安装页面开启 **安装完成后重启 Apple TV**，即可为这台设备上的这个应用保存选择。以后完整安装或自动更新成功后，atvloadly 会等同一台电视的待安装任务结束，再重启一次。仅刷新描述文件时不会重启。重启会中断播放。重启期间新提交的安装会等待设备断线、安装服务重新可用；等待三分钟后会恢复常规连接检查。重启请求失败可在服务器日志中查看。
 
-从本版本构建的 Docker 镜像已包含重启所需的客户端。独立运行或使用桌面版时，需要在服务能找到的 Python 虚拟环境或系统解释器（macOS/Linux 的 `python3`，Windows 的 `python`）中安装 `pymobiledevice3==11.58.0`。客户端使用现有设备配对。
+从本版本构建的 Docker 镜像已包含重启所需的客户端。在 Docker 以外独立运行服务时，需要在服务能找到的 Python 虚拟环境或系统解释器（macOS/Linux 的 `python3`，Windows 的 `python`）中安装 `pymobiledevice3==11.58.0`。客户端使用现有设备配对。
 
 ## 安装
 
@@ -88,15 +88,6 @@ atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通�
    docker compose up -d
    ```
 
-### 桌面版（macOS / Windows）
-
-从 [Releases](https://github.com/xcy960815/atvloadly/releases) 下载桌面版。
-
-**macOS 15+：** 打开 `.dmg`，把 `atvloadly.app` 拖进“应用程序”。
-
-**Windows 10/11（x64 / arm64）：** 运行安装包（`.exe`）。
-
-
 ## 使用方法
 
 ### 前期准备 (非常重要‼️)
@@ -136,8 +127,6 @@ atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通�
 > 2. 尝试重启 `avahi-daemon` 服务
 >
 > 3. 可以尝试在 docker-compose.yml 中使用 `privileged: true` 或在 docker run 命令中使用 `--privileged` 替代 `--security-opt seccomp:unconfined`。
->
-> 4. 桌面版（macOS / Windows）不依赖 avahi-daemon：请确认 Apple TV 与电脑在同一网络，并允许应用通过本地防火墙使用 mDNS。
 
 3、登陆苹果帐号失败
 

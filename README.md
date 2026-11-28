@@ -8,7 +8,7 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt-989898)](https://github.com/xcy960815/atvloadly/releases)
 [![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
 [![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
 [![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
@@ -21,7 +21,7 @@ English | [Svenska](docs/readme/README_sv.md) | [中文](docs/readme/README_cn.m
 
 </div>
 
-atvloadly is a web service that supports sideloading app on Apple TV. It uses [Impactor](https://github.com/claration/Impactor) as the underlying technology for sideloading and automatically refreshes the app to ensure its long-term availability. It runs as a Docker service on Linux/OpenWrt or as a native desktop app on macOS and Windows.
+atvloadly is a web service that supports sideloading app on Apple TV. It uses [Impactor](https://github.com/claration/Impactor) as the underlying technology for sideloading and automatically refreshes the app to ensure its long-term availability. It runs as a Docker service on Linux/OpenWrt.
 
 This fork includes an optional per-app Apple TV restart after a full installation or source update. Enable the restart switch on the installation form for the apps that need it. Profile refreshes leave the TV running.
 
@@ -29,7 +29,7 @@ The included Compose file uses the fork's versioned Linux amd64 image. Start it 
 
 ## Features
 
-* Docker running (Linux/OpenWrt) or a native desktop app (macOS / Windows)
+* Runs in Docker on Linux/OpenWrt
 * Supports AppleTV pairing
 * Supports automatic app refresh
 * Supports tracking GitHub releases / AltStore sources, with manual or automatic app updates
@@ -49,7 +49,7 @@ The included Compose file uses the fork's versioned Linux amd64 image. Start it 
 
 To restart an Apple TV after sideloading, enable **Restart Apple TV after installation** on the app’s install form. The choice is saved with that app on that device and applies to reinstalls and background updates. The server waits for queued installs on the same TV to finish and requests one restart when a full installation with this option enabled succeeded. Profile-only refreshes do not trigger a restart. A restart interrupts playback. Installs submitted during a restart wait for the device to disconnect and its installation service to become reachable again. After three minutes they resume with the usual connectivity checks. Restart errors appear in the server log and leave the installation result intact.
 
-Docker images built from this version include the device client. For standalone or desktop builds, this optional feature requires Python with `pymobiledevice3==11.58.0` installed in a virtual environment or system interpreter on the server's PATH (`python3` on macOS/Linux, `python` on Windows). The client uses the existing device pairing.
+Docker images built from this version include the device client. When running the server outside Docker, this optional feature requires Python with `pymobiledevice3==11.58.0` installed in a virtual environment or system interpreter on the server's PATH (`python3` on macOS/Linux, `python` on Windows). The client uses the existing device pairing.
 
 ## Installation
 
@@ -91,16 +91,6 @@ Docker images built from this version include the device client. For standalone 
    docker compose up -d
    ```
 
-### Desktop app (macOS / Windows)
-
-Download the desktop build from [Releases](https://github.com/xcy960815/atvloadly/releases).
-
-**macOS 15+:** open the `.dmg` and move `atvloadly.app` into Applications.
-
-**Windows 10/11 (x64 / arm64):** run the installer (`.exe`).
-
-
-
 ## Getting Started
 
 ### Preparation (very important‼️)
@@ -140,8 +130,6 @@ The private keys are stored encrypted with a deployment key file (`signing.key_f
 > 2. Try restarting the `avahi-daemon` service.
 >
 > 3. Try using `privileged: true` in your docker-compose.yml or `--privileged` in your docker run command instead of `--security-opt seccomp:unconfined`.
->
-> 4. On the desktop app (macOS / Windows) no avahi-daemon is involved: check that the Apple TV is on the same network and that the local firewall allows the app to use mDNS.
 
 3. Failed to log in to Apple account
 

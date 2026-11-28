@@ -7,7 +7,7 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt-989898)](https://github.com/xcy960815/atvloadly/releases)
 [![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
 [![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
 [![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
@@ -20,11 +20,11 @@
 
 </div>
 
-atvloadly је веб-сервис за инсталирање IPA апликација на Apple TV без App Store-а. Користи [Impactor](https://github.com/claration/Impactor) као основу за инсталацију и аутоматско обнављање апликација како би остале доступне. Ради као Docker сервис на Linux/OpenWrt системима или као изворна десктоп апликација на macOS-у и Windows-у.
+atvloadly је веб-сервис за инсталирање IPA апликација на Apple TV без App Store-а. Користи [Impactor](https://github.com/claration/Impactor) као основу за инсталацију и аутоматско обнављање апликација како би остале доступне. Ради као Docker сервис на Linux/OpenWrt системима.
 
 ## Функционалности
 
-- Покретање кроз Docker (Linux/OpenWrt) или као десктоп апликација (macOS / Windows)
+- Покретање кроз Docker (Linux/OpenWrt)
 - Упаривање са Apple TV уређајима
 - Аутоматско обнављање инсталираних апликација
 - Праћење GitHub издања и AltStore извора, уз ручно или аутоматско инсталирање ажурирања
@@ -82,14 +82,6 @@ atvloadly је веб-сервис за инсталирање IPA аплика�
    docker compose up -d
    ```
 
-### Десктоп апликација (macOS / Windows)
-
-Преузмите десктоп издање са странице [Releases](https://github.com/xcy960815/atvloadly/releases).
-
-**macOS 15+:** отворите `.dmg` и преместите `atvloadly.app` у Applications.
-
-**Windows 10/11 (x64 / арм64):** покрените инсталациону датотеку (`.exe`).
-
 ## Први кораци
 
 ### Припрема (важно)
@@ -126,7 +118,6 @@ atvloadly је веб-сервис за инсталирање IPA аплика�
 - Искључите VPN, поново покрените Apple TV, укључите режим упаривања и проверите да ли алат за откривање уређаја види сервис `_remotepairing-manual-pairing._tcp`.
 - По потреби поново покрените `avahi-daemon`.
 - Ако је неопходно, покушајте са `privileged: true` у `docker-compose.yml` или `--privileged` у `docker run` команди, уместо `--security-opt seccomp:unconfined`.
-- Десктоп верзија (macOS / Windows) не користи Avahi: проверите да ли су рачунар и Apple TV на истој мрежи и да ли заштитни зид дозвољава mDNS.
 
 **3. Пријављивање на Apple налог не успева.**
 

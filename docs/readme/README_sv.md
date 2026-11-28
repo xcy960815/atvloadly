@@ -8,7 +8,7 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt-989898)](https://github.com/xcy960815/atvloadly/releases)
 [![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
 [![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
 [![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
@@ -21,11 +21,11 @@
 
 </div>
 
-atvloadly är en webbtjänst för sideloading av appar på Apple TV. Den använder [Impactor](https://github.com/claration/Impactor) som underliggande teknik och förnyar automatiskt apparnas signering för att de ska fortsätta vara tillgängliga. Den kan köras som Docker-tjänst på Linux/OpenWrt eller som en inbyggd skrivbordsapp på macOS och Windows.
+atvloadly är en webbtjänst för sideloading av appar på Apple TV. Den använder [Impactor](https://github.com/claration/Impactor) som underliggande teknik och förnyar automatiskt apparnas signering för att de ska fortsätta vara tillgängliga. Den kan köras som Docker-tjänst på Linux/OpenWrt.
 
 ## Funktioner
 
-* Körs i Docker (Linux/OpenWrt) eller som inbyggd skrivbordsapp (macOS / Windows)
+* Körs i Docker (Linux/OpenWrt)
 * Stöd för parkoppling med Apple TV
 * Stöd för automatisk förnyelse av appars signering
 * Stöd för att följa GitHub Releases / AltStore-källor med manuella eller automatiska appuppdateringar
@@ -83,14 +83,6 @@ atvloadly är en webbtjänst för sideloading av appar på Apple TV. Den använd
    docker compose up -d
    ```
 
-### Skrivbordsapp (macOS / Windows)
-
-Ladda ner skrivbordsversionen från [Releases](https://github.com/xcy960815/atvloadly/releases).
-
-**macOS 15+:** öppna `.dmg`-filen och flytta `atvloadly.app` till Applications.
-
-**Windows 10/11 (x64 / arm64):** kör installationsprogrammet (`.exe`).
-
 ## Kom igång
 
 ### Förberedelser (mycket viktigt‼️)
@@ -132,8 +124,6 @@ Privata nycklar lagras krypterat med hjälp av en nyckelfil (`signing.key_file`,
 > 2. Prova att starta om tjänsten `avahi-daemon`.
 >
 > 3. Prova vid behov `privileged: true` i `docker-compose.yml` eller `--privileged` i `docker run` i stället för `--security-opt seccomp:unconfined`.
->
-> 4. Skrivbordsappen (macOS / Windows) använder ingen avahi-daemon: kontrollera att Apple TV och datorn är på samma nätverk och att den lokala brandväggen tillåter appen att använda mDNS.
 
 3. Det går inte att logga in på Apple-kontot
 

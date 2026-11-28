@@ -7,7 +7,7 @@
 
 <div align="center">
 
-[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt%20%7C%20macos%20%7C%20windows-989898)](https://github.com/xcy960815/atvloadly/releases)
+[![platform](https://img.shields.io/badge/platform-linux%20%7C%20openwrt-989898)](https://github.com/xcy960815/atvloadly/releases)
 [![release](https://img.shields.io/github/v/release/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/releases)
 [![ghcr](https://img.shields.io/badge/ghcr-xcy960815%2Fatvloadly-2496ED)](https://github.com/xcy960815/atvloadly/pkgs/container/atvloadly)
 [![license](https://img.shields.io/github/license/xcy960815/atvloadly)](https://github.com/xcy960815/atvloadly/blob/master/LICENSE)
@@ -20,11 +20,11 @@
 
 </div>
 
-atvloadly je veb-servis za instaliranje IPA aplikacija na Apple TV bez App Store-a. Koristi [Impactor](https://github.com/claration/Impactor) kao osnovu za instalaciju i automatsko obnavljanje aplikacija kako bi ostale dostupne. Radi kao Docker servis na Linux/OpenWrt sistemima ili kao izvorna desktop aplikacija na macOS-u i Windows-u.
+atvloadly je veb-servis za instaliranje IPA aplikacija na Apple TV bez App Store-a. Koristi [Impactor](https://github.com/claration/Impactor) kao osnovu za instalaciju i automatsko obnavljanje aplikacija kako bi ostale dostupne. Radi kao Docker servis na Linux/OpenWrt sistemima.
 
 ## Funkcionalnosti
 
-- Pokretanje kroz Docker (Linux/OpenWrt) ili kao desktop aplikacija (macOS / Windows)
+- Pokretanje kroz Docker (Linux/OpenWrt)
 - Uparivanje sa Apple TV uređajima
 - Automatsko obnavljanje instaliranih aplikacija
 - Praćenje GitHub izdanja i AltStore izvora, uz ručno ili automatsko instaliranje ažuriranja
@@ -82,14 +82,6 @@ atvloadly je veb-servis za instaliranje IPA aplikacija na Apple TV bez App Store
    docker compose up -d
    ```
 
-### Desktop aplikacija (macOS / Windows)
-
-Preuzmite desktop izdanje sa stranice [Releases](https://github.com/xcy960815/atvloadly/releases).
-
-**macOS 15+:** otvorite `.dmg` i premestite `atvloadly.app` u Applications.
-
-**Windows 10/11 (x64 / arm64):** pokrenite instalacionu datoteku (`.exe`).
-
 ## Prvi koraci
 
 ### Priprema (važno)
@@ -126,7 +118,6 @@ Jedan besplatni Apple ID može da registruje do 10 aplikacija, dok istovremeno m
 - Isključite VPN, ponovo pokrenite Apple TV, uključite režim uparivanja i proverite da li alat za otkrivanje uređaja vidi servis `_remotepairing-manual-pairing._tcp`.
 - Po potrebi ponovo pokrenite `avahi-daemon`.
 - Ako je neophodno, pokušajte sa `privileged: true` u `docker-compose.yml` ili `--privileged` u `docker run` komandi, umesto `--security-opt seccomp:unconfined`.
-- Desktop verzija (macOS / Windows) ne koristi Avahi: proverite da li su računar i Apple TV na istoj mreži i da li zaštitni zid dozvoljava mDNS.
 
 **3. Prijavljivanje na Apple nalog ne uspeva.**
 

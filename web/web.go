@@ -13,21 +13,13 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/recover"
 )
 
+// Run listens on the configured TCP address and serves the web app.
 func Run(addr string, port int) error {
-	server := newServer()
-	setup(server)
-
-	if err := server.Listen(fmt.Sprintf("%s:%d", addr, port)); err != nil {
-		log.Error(err.Error())
+	ln, err := net.Listen("tcp", fmt.Sprintf("%s:%d", addr, port))
+	if err != nil {
 		return err
 	}
-	return nil
-}
-
-// RunListener serves the web app on an existing listener, which the desktop
-// app uses to bind a random loopback port before opening its window. It
-// returns when the listener closes.
-func RunListener(ln net.Listener) error {
+	defer func() { _ = ln.Close() }()
 	server := newServer()
 	setup(server)
 

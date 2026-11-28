@@ -1,24 +1,5 @@
 {
   "language": "sr",
-  "tray": {
-    "open_browser": "Отвори у прегледачу",
-    "open_log": "Отвори датотеку евиденције",
-    "open_at_login": "Покрени при пријављивању",
-    "settings": "Подешавања",
-    "settings_title": "Подешавања",
-    "settings_description": "Промене ступају на снагу након поновног покретања апликације.",
-    "settings_port_label": "Порт сервера",
-    "settings_lan_label": "Дозволи приступ са LAN мреже",
-    "settings_lan_help": "Прихвати и везе из локалне мреже (IPv4).",
-    "settings_save": "Сачувај",
-    "settings_cancel": "Откажи",
-    "settings_saved": "Подешавања су сачувана. Поново покрените апликацију да би се применила.",
-    "settings_invalid_port": "Унесите важећи TCP порт између 1 и 65535.",
-    "settings_save_error": "Чување подешавања није успело.",
-    "quit": "Изађи",
-    "update_available": "Доступно ажурирање: {{.version}}",
-    "update_notification": "Користите верзију {{.current}}. Кликните да прикажете издање."
-  },
   "common": {
     "loading": "Учитавање...",
     "button": {
@@ -480,7 +461,7 @@
       },
       "release_notify": {
         "label": "Нова издања atvloadly-ја",
-        "tips": "Обавести када изађе нова верзија atvloadly-ја. Користи канал обавештења изнад, а у десктоп апликацији системско обавештење."
+        "tips": "Пошаљи обавештење преко изабраног канала када изађе нова верзија atvloadly-ја."
       },
       "github_token": {
         "label": "GitHub токен",
