@@ -65,7 +65,7 @@ atvloadly är en webbtjänst för sideloading av appar på Apple TV. Den använd
    
    **Docker:**
    ```
-   docker run --security-opt seccomp:unconfined -d --name=atvloadly --restart=always -p 5533:80 -v /path/to/mount/dir:/data -v /var/run/dbus:/var/run/dbus -v /var/run/avahi-daemon:/var/run/avahi-daemon ghcr.io/xcy960815/atvloadly:0.1.0
+   docker run --security-opt seccomp:unconfined -d --name=atvloadly --restart=always -p 5533:80 -v /path/to/mount/dir:/data -v /var/run/dbus:/var/run/dbus -v /var/run/avahi-daemon:/var/run/avahi-daemon ghcr.io/xcy960815/atvloadly:0.1.1
    ```
 
    Värdsystemets `/var/run/dbus` och `/var/run/avahi-daemon` måste delas med Docker-containern.
@@ -78,7 +78,7 @@ atvloadly är en webbtjänst för sideloading av appar på Apple TV. Den använd
 
    **Docker Compose:**
    ```
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.0/docker-compose.yml
+   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
    docker compose pull
    docker compose up -d
    ```

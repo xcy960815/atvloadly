@@ -3,7 +3,8 @@ services:
   atvloadly:
     container_name: atvloadly
     hostname: atvloadly
-    image: ghcr.io/xcy960815/atvloadly:0.1.0
+    # Use the selfhost tag to follow releases with Watchtower.
+    image: ghcr.io/xcy960815/atvloadly:0.1.1
     security_opt:
       - seccomp:unconfined
     volumes:

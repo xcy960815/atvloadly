@@ -64,7 +64,7 @@ atvloadly је веб-сервис за инсталирање IPA аплика�
 
    **Docker:**
    ```sh
-   docker run --security-opt seccomp:unconfined -d --name=atvloadly --restart=always -p 5533:80 -v /path/to/mount/dir:/data -v /var/run/dbus:/var/run/dbus -v /var/run/avahi-daemon:/var/run/avahi-daemon ghcr.io/xcy960815/atvloadly:0.1.0
+   docker run --security-opt seccomp:unconfined -d --name=atvloadly --restart=always -p 5533:80 -v /path/to/mount/dir:/data -v /var/run/dbus:/var/run/dbus -v /var/run/avahi-daemon:/var/run/avahi-daemon ghcr.io/xcy960815/atvloadly:0.1.1
    ```
 
    Директоријуме `/var/run/dbus` и `/var/run/avahi-daemon` са рачунара треба делити са контејнером.
@@ -77,7 +77,7 @@ atvloadly је веб-сервис за инсталирање IPA аплика�
 
    **Docker Compose:**
    ```sh
-   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.0/docker-compose.yml
+   wget https://raw.githubusercontent.com/xcy960815/atvloadly/0.1.1/docker-compose.yml
    docker compose pull
    docker compose up -d
    ```
