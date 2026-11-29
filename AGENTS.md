@@ -132,6 +132,10 @@ c.Status(http.StatusOK).JSON(apiError("error message"))
 - Filter sensitive data (passwords) from logs
 - Container requires `--privileged` for USB access
 
+## Branch workflow
+
+Keep `master` as the only branch locally and on `origin`. Develop and commit directly on `master`.
+
 ## Git Commit Messages
 
 **MANDATORY**: Run `golangci-lint` before every commit and fix all reported
