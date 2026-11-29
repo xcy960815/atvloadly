@@ -80,7 +80,7 @@ atvloadly је веб-сервис за инсталирање IPA аплика�
    При првој инсталацији преузмите обе датотеке у нови директоријум.
 
    ```sh
-   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 

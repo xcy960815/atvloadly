@@ -89,7 +89,7 @@ Docker images built from this version include the device client. When running th
    For a new deployment, download both files into a new directory.
 
    ```sh
-   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 

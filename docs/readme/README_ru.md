@@ -81,7 +81,7 @@ atvloadly — веб-сервис для sideload-установки прило�
    Для первой установки скачайте оба файла в новый каталог.
 
    ```sh
-   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 

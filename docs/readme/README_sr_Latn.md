@@ -80,7 +80,7 @@ atvloadly je veb-servis za instaliranje IPA aplikacija na Apple TV bez App Store
    Pri prvoj instalaciji preuzmite obe datoteke u novi direktorijum.
 
    ```sh
-   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 

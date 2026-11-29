@@ -86,7 +86,7 @@ atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通�
    首次部署时，将以下两个文件下载到新目录。
 
    ```sh
-   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 

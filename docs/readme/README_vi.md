@@ -81,7 +81,7 @@ atvloadly là một dịch vụ web hỗ trợ sideload ứng dụng lên Apple 
    Khi cài đặt lần đầu, tải cả hai tệp vào một thư mục mới.
 
    ```sh
-   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 

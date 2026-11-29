@@ -81,7 +81,7 @@ atvloadly är en webbtjänst för sideloading av appar på Apple TV. Den använd
    Hämta båda filerna till en ny katalog vid första installationen.
 
    ```sh
-   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/codex/selfhost
+   repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 
