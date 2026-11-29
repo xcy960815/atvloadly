@@ -2,23 +2,13 @@ package manager
 
 import (
 	"context"
-	_ "embed"
 	"fmt"
-	"os/exec"
-	"path/filepath"
-	"runtime"
-	"strconv"
-	"strings"
 	"sync"
 	"time"
 
-	"github.com/bitxeno/atvloadly/internal/app"
 	"github.com/bitxeno/atvloadly/internal/log"
 	"github.com/bitxeno/atvloadly/internal/model"
 )
-
-//go:embed restart_apple_tv.py
-var restartAppleTVScript string
 
 var postInstallRestarts = installRestarts{
 	devices: make(map[string]*deviceInstalls),
@@ -95,30 +85,15 @@ func restartAppleTV(udid string) error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	args := []string{"-I", "-c", restartAppleTVScript, string(dev.Connection), udid}
-	if dev.Connection == model.DeviceConnectionRemote {
-		if err := PrepareManualDevice(ctx, dev); err != nil {
-			return err
-		}
-		args = append(args, dev.IP, strconv.Itoa(int(dev.Port)), filepath.Join(app.RemotePairingDir(), udid+".plist"))
-	}
-	python := "python3"
-	if runtime.GOOS == "windows" {
-		python = "python"
-	}
-	output, err := exec.CommandContext(ctx, python, args...).CombinedOutput()
-	if err != nil {
-		if ctx.Err() != nil {
-			return ctx.Err()
-		}
-		return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(output)))
+	if _, err := runAppleTVAction(ctx, dev, "restart", ""); err != nil {
+		return err
 	}
 	log.Infof("Requested post-install Apple TV restart for %s", udid)
 	recovery, stop := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer stop()
 	// The request was acknowledged before tvOS shut down. An AFC response
 	// from the old session does not establish that a new install can start.
-	err = waitForRestart(recovery, 2*time.Second, func() bool {
+	err := waitForRestart(recovery, 2*time.Second, func() bool {
 		return checkAfcServiceStatus(recovery, udid) == nil
 	})
 	if err != nil {

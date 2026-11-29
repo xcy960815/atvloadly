@@ -252,6 +252,8 @@
                 },
                 "auto_update": "Install updates automatically",
                 "auto_update_tips": "New versions are installed during the Auto Refresh running time period, even if the app does not need a refresh yet. They are signed with the same account or signing identity.",
+                "quit_before_update": "Quit this app before updating",
+                "quit_before_update_tips": "Manual and scheduled updates from this source try to close this app if it is running on Apple TV. This interrupts playback.",
                 "select_build": "Fetch the source and select an IPA to install.",
                 "choose_saved_app_tips": "Your saved sources list several apps. Choose the one to install.",
                 "saved": {

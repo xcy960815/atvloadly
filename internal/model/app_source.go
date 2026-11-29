@@ -11,6 +11,9 @@ type AppSource struct {
 	Prerelease bool   `json:"prerelease"`  // GitHub only: also consider pre-releases
 	AutoUpdate bool   `json:"auto_update"` // install newer builds during the scheduled refresh window
 
+	// QuitBeforeUpdate permits closing this Apple TV app before a source update.
+	QuitBeforeUpdate bool `json:"quit_before_update" gorm:"not null;default:false"`
+
 	// Installed build, written when an install from the source succeeds.
 	BuildID   string     `json:"build_id"`
 	Version   string     `json:"version"`

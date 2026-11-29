@@ -251,6 +251,8 @@
         },
         "auto_update": "Automatski instaliraj ažuriranja",
         "auto_update_tips": "Nove verzije se instaliraju tokom perioda za automatsko osvežavanje, čak i kada aplikaciju još nije potrebno osvežiti. Potpisuju se istim nalogom ili identitetom za potpisivanje.",
+        "quit_before_update": "Zatvori aplikaciju pre ažuriranja",
+        "quit_before_update_tips": "Pre ručnog ili zakazanog ažuriranja iz ovog izvora ATVLoadly će pokušati da zatvori aplikaciju ako je pokrenuta na Apple TV uređaju. Time se prekida reprodukcija.",
         "select_build": "Učitajte izvor i izaberite IPA datoteku za instalaciju.",
         "choose_saved_app_tips": "Sačuvani izvori sadrže više aplikacija. Izaberite aplikaciju koju želite da instalirate.",
         "saved": {

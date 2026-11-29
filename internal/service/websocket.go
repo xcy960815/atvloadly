@@ -69,6 +69,7 @@ func HandleInstallMessage(c *websocket.Conn) {
 				continue
 			}
 
+			v.DeviceClass = dev.DeviceClass
 			v.RestartAfterInstall = v.RestartAfterInstall && dev.DeviceClass == string(model.DeviceClassAppleTV)
 			ready, finish := manager.BeginDeviceInstall(dev.UDID)
 			go func() {

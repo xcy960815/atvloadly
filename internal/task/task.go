@@ -78,6 +78,7 @@ type installOperationKey struct {
 	SourceBuildID       string
 	SourcePrerelease    bool
 	SourceAutoUpdate    bool
+	QuitBeforeUpdate    bool
 }
 
 type BatchInfo struct {
@@ -326,6 +327,7 @@ func installKey(v model.InstalledApp) installOperationKey {
 		SourceBuildID:       v.Source.BuildID,
 		SourcePrerelease:    v.Source.Prerelease,
 		SourceAutoUpdate:    v.Source.AutoUpdate,
+		QuitBeforeUpdate:    v.Source.QuitBeforeUpdate,
 	}
 }
 
@@ -405,6 +407,7 @@ func (t *Task) tryInstallApp(item TaskItem) bool {
 		manager.ReleaseUploadTempFiles(item.App.IpaPath, item.App.Icon, item.App.CustomIconPath, origIpaPath, origIcon, origCustomIcon)
 		installMgr.Close()
 	}()
+	var quitNote string
 	if item.App.ID != 0 {
 		current, lookupErr := service.GetApp(item.App.ID)
 		if lookupErr != nil {
@@ -412,8 +415,22 @@ func (t *Task) tryInstallApp(item TaskItem) bool {
 			return false
 		}
 		v.RemoveExtensions = current.RemoveExtensions
+		if shouldQuitForSourceUpdate(item.App, *current) {
+			outcome, quitErr := quitForSourceUpdate(*current)
+			if quitErr != nil {
+				quitNote = fmt.Sprintf("Could not quit %s before source update: %v. Continuing installation.", current.DisplayName(), quitErr)
+				log.Warnf("%s", quitNote)
+			} else {
+				quitNote = fmt.Sprintf("Before source update of %s: %s", current.DisplayName(), outcome)
+				log.Infof("%s", quitNote)
+			}
+		}
 	}
 	result, err := t.runInternal(v, refresh, installMgr)
+	// The engine resets its captured output at the start of an attempt.
+	if quitNote != "" {
+		installMgr.WriteLog("\n" + quitNote + "\n")
+	}
 
 	success := err == nil
 	if success {

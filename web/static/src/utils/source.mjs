@@ -132,13 +132,17 @@ export function filterMatches(kind, filter, build) {
 // no change. A new filter for the same source is only saved by the update
 // once it installs, so a failed switch to another variant (maybe another app)
 // keeps tracking the installed one.
-export function installLinkFilter(source, selection, autoUpdate) {
+export function installLinkFilter(source, selection, autoUpdate, quitBeforeUpdate) {
   const sameSource =
     !!source.kind && selection.kind === source.kind && selection.url.toLowerCase() === source.url.toLowerCase();
   if (!sameSource) {
     return selection.filter;
   }
-  if (selection.prerelease !== source.prerelease || autoUpdate !== source.auto_update) {
+  if (
+    selection.prerelease !== source.prerelease ||
+    autoUpdate !== source.auto_update ||
+    quitBeforeUpdate !== source.quit_before_update
+  ) {
     return source.filter;
   }
   return null;

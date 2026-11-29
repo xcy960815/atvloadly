@@ -251,6 +251,8 @@
         },
         "auto_update": "Installera nya versioner automatiskt",
         "auto_update_tips": "Nya versioner installeras under tidsintervallet för automatisk appförnyelse, även om appen ännu inte behöver förnyas. De signeras med samma konto eller signeringsidentitet.",
+        "quit_before_update": "Avsluta appen före uppdatering",
+        "quit_before_update_tips": "Vid manuella och schemalagda uppdateringar från den här källan försöker ATVLoadly avsluta appen om den körs på Apple TV. Det avbryter pågående uppspelning.",
         "select_build": "Hämta källan och välj en IPA att installera.",
         "choose_saved_app_tips": "Dina sparade källor innehåller flera appar. Välj den som ska installeras.",
         "saved": {

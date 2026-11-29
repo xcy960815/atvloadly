@@ -577,9 +577,10 @@ test("source reinstall keeps automatic updates and explicit restart edits on the
   const selection = { kind: "github", url: "owner/repo", filter: "tv", build: { id: "release-2", name: "TV.ipa", filter: "tv" } };
   state.installedApps = [{ ID: 1, udid: "living", account: state.accounts[0].email,
     bundle_identifier: "com.example.tv", restart_after_install: true, remove_extensions: true,
-    source: { kind: "github", url: selection.url, build_id: "release-1", filter: "tv", auto_update: true } }];
+    source: { kind: "github", url: selection.url, build_id: "release-1", filter: "tv", auto_update: true, quit_before_update: true } }];
   state.onSourceSelection(selection);
   assert.equal(state.form.auto_update, true);
+  assert.equal(state.form.quit_before_update, true);
   assert.equal(state.form.restart_after_install, true);
   assert.equal(state.form.remove_extensions, true);
   state.form.remove_extensions = false;
@@ -592,6 +593,7 @@ test("source reinstall keeps automatic updates and explicit restart edits on the
   assert.equal(payload.remove_extensions, false);
   assert.equal(payload.source.filter, "tvos");
   assert.equal(payload.source.auto_update, true);
+  assert.equal(payload.source.quit_before_update, true);
   assert.equal(payload.restart_after_install, false);
 });
 
@@ -599,7 +601,7 @@ test("another app or custom bundle ID on the same TV starts with restart off", (
   const { state } = page();
   state.device = { udid: "living", device_class: "AppleTV" };
   state.accounts = [{ email: "user@example.com" }];
-  const source = { kind: "altstore", url: "https://example.org/apps.json", auto_update: true };
+  const source = { kind: "altstore", url: "https://example.org/apps.json", auto_update: true, quit_before_update: true };
   state.installedApps = [{ ID: 1, udid: "living", account: state.accounts[0].email,
     bundle_identifier: "com.example.a", restart_after_install: true, source }];
   const select = (id) => state.onSourceSelection({ ...source, build: { id, bundle_id: id } });
@@ -612,4 +614,5 @@ test("another app or custom bundle ID on the same TV starts with restart off", (
   select("com.example.b");
   assert.equal(state.form.restart_after_install, false);
   assert.equal(state.form.auto_update, false);
+  assert.equal(state.form.quit_before_update, false);
 });
