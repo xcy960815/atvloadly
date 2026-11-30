@@ -81,33 +81,6 @@
             </ul>
           </div>
 
-          <div class="dropdown" :class="{ 'dropdown-hover': !isMobile, 'dropdown-open': isMobile && openMobileMenu === 'language' }" @click="closeMobileMenu">
-            <label tabindex="0" class="btn btn-ghost rounded-btn px-2 md:px-4"
-              @click.stop="toggleMobileMenu('language')"
-              @keydown.enter.prevent="toggleMobileMenu('language')"
-              @keydown.space.prevent="toggleMobileMenu('language')"
-              :aria-expanded="isMobile ? openMobileMenu === 'language' : undefined"
-              :aria-label="$t('nav.language')">
-              <span class="w-5">
-                <WorldIcon />
-              </span>
-              <span class="hidden sm:inline">{{ $t("nav.language") }}</span></label
-            >
-            <ul
-              tabindex="0"
-              class="dropdown-content z-[1] menu menu-sm p-2 shadow bg-base-200 rounded-box w-36 gap-1"
-            >
-              <li v-for="item in languages" :key="item.key">
-                <button
-                  :class="[{ active: $i18next.language == item.key }]"
-                  v-on:click="changeLanguage(item.key)"
-                >
-                  {{ item.name }}
-                </button>
-              </li>
-            </ul>
-          </div>
-
           <div class="dropdown dropdown-end" :class="{ 'dropdown-hover': !isMobile, 'dropdown-open': isMobile && openMobileMenu === 'theme' }" @click="closeMobileMenu">
             <label tabindex="0" class="btn btn-ghost rounded-btn px-2 md:px-4"
               :aria-label="$t('nav.theme')"
@@ -202,7 +175,6 @@ export default {
   components: { AppSidebar },
   data() {
     return {
-      languages: [],
       isMobile: window.matchMedia("(max-width: 767px)").matches,
       mobileMediaQuery: null,
       openMobileMenu: null,
@@ -235,18 +207,10 @@ export default {
   created() {
     const saved = window.localStorage.getItem("atvloadly-theme");
     this.themePreference = ["system", "light", "dark"].includes(saved) ? saved : "light";
-    api.syncLang({lang: this.$i18next.language})
     api.getVersion().then((res) => {
       this.appVersion = res.data?.version || "unknown";
       this.buildDate = this.formatBuildDate(res.data?.build_date);
     });
-    let keys = Object.keys(this.$i18next.options.resources);
-    for (const key of keys) {
-      this.languages.push({
-        key: key,
-        name: this.$i18next.options.resources[key].name,
-      });
-    }
   },
   mounted() {
     this.mobileMediaQuery = window.matchMedia("(max-width: 767px)");
@@ -343,10 +307,6 @@ export default {
       const day = String(parsed.getDate()).padStart(2, "0");
       return `${year}-${month}-${day}`;
     },
-    changeLanguage(lang) {
-      this.$i18next.changeLanguage(lang);
-      api.syncLang({lang: lang})
-    },
   },
 };
 </script>
@@ -354,7 +314,6 @@ export default {
 <script setup>
 import AppIcon from "@/assets/icons/app.svg";
 import SettingsIcon from "@/assets/icons/settings.svg";
-import WorldIcon from "@/assets/icons/world.svg";
 import AccountIcon from "@/assets/icons/person.svg";
 import OptionIcon from "@/assets/icons/slider.svg";
 import ToolsIcon from "@/assets/icons/tools.svg";

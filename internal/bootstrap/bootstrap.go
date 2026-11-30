@@ -42,8 +42,7 @@ func Run(opts Options) error {
 	if opts.Zeroconf != nil {
 		conf.Zeroconf = *opts.Zeroconf
 	}
-	settings, err := app.InitSettings(conf, opts.Debug)
-	if err != nil {
+	if _, err = app.InitSettings(conf, opts.Debug); err != nil {
 		return err
 	}
 
@@ -57,8 +56,6 @@ func Run(opts Options) error {
 	if err := app.InitLogger(conf); err != nil {
 		return err
 	}
-
-	app.InitLanguage(settings.App.Language)
 
 	if err := app.InitDb(conf); err != nil {
 		return err

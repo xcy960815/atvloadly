@@ -24,9 +24,6 @@ const (
 type TaskMode string
 
 type SettingsConfiguration struct {
-	App struct {
-		Language string `koanf:"language" json:"language"`
-	} `koanf:"app" json:"app"`
 	Task struct {
 		Enabled       bool     `koanf:"enabled" json:"enabled" default:"true"`
 		IphoneEnabled bool     `koanf:"iphone_enabled" json:"iphone_enabled" default:"true"`
@@ -135,7 +132,6 @@ func printRedactedSettings() {
 		return
 	}
 	redacted := map[string]any{
-		"app":  Settings.App,
 		"task": Settings.Task,
 		"update": map[string]any{
 			"check_interval": Settings.Update.CheckInterval,

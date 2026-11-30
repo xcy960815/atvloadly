@@ -15,18 +15,15 @@ function translate(locale) {
 }
 
 test("localizes valid and invalid account statuses", () => {
-  const en = translate(loadLocale("en"));
-  const sv = translate(loadLocale("sv"));
+  const zh = translate(loadLocale("zh_cn"));
 
-  assert.equal(accountStatusLabel("valid", en), "Valid");
-  assert.equal(accountStatusLabel("invalid", en), "Invalid");
-  assert.equal(accountStatusLabel("valid", sv), "Giltigt");
-  assert.equal(accountStatusLabel("invalid", sv), "Ogiltigt");
+  assert.equal(accountStatusLabel("valid", zh), "有效");
+  assert.equal(accountStatusLabel("invalid", zh), "无效");
 });
 
 test("preserves unknown account statuses", () => {
-  const en = translate(loadLocale("en"));
+  const zh = translate(loadLocale("zh_cn"));
 
-  assert.equal(accountStatusLabel("  Pending  ", en), "Pending");
-  assert.equal(accountStatusLabel(undefined, en), "—");
+  assert.equal(accountStatusLabel("  Pending  ", zh), "Pending");
+  assert.equal(accountStatusLabel(undefined, zh), "—");
 });

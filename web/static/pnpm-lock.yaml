@@ -26,9 +26,6 @@ importers:
       i18next:
         specifier: ^23.2.11
         version: 23.16.8
-      i18next-browser-languagedetector:
-        specifier: ^7.1.0
-        version: 7.2.2
       i18next-vue:
         specifier: ^3.0.0-rc.1
         version: 3.0.0(i18next@23.16.8)(vue@3.5.26)
@@ -604,9 +601,6 @@ packages:
   hasown@2.0.2:
     resolution: {integrity: sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==}
     engines: {node: '>= 0.4'}
-
-  i18next-browser-languagedetector@7.2.2:
-    resolution: {integrity: sha512-6b7r75uIJDWCcCflmbof+sJ94k9UQO4X0YR62oUfqGI/GjCLVzlCwu8TFdRZIqVLzWbzNcmkmhfqKEr4TLz4HQ==}
 
   i18next-vue@3.0.0:
     resolution: {integrity: sha512-YGsrJa6IXq9VcaE2Ot5we8Zb4hLjzzdqd6HZORsWNVFNXK82nZ0BAC/bavkF1kpj+aD1dxz8KWRAtOe6LuI7Fw==}
@@ -1431,10 +1425,6 @@ snapshots:
   hasown@2.0.2:
     dependencies:
       function-bind: 1.1.2
-
-  i18next-browser-languagedetector@7.2.2:
-    dependencies:
-      '@babel/runtime': 7.28.4
 
   i18next-vue@3.0.0(i18next@23.16.8)(vue@3.5.26):
     dependencies:

@@ -7,7 +7,6 @@ import (
 
 	"github.com/bitxeno/atvloadly/internal/cfg"
 	"github.com/bitxeno/atvloadly/internal/db"
-	"github.com/bitxeno/atvloadly/internal/i18n"
 	"github.com/bitxeno/atvloadly/internal/log"
 	"github.com/bitxeno/atvloadly/internal/model"
 	"github.com/creasty/defaults"
@@ -137,8 +136,4 @@ func InitDb(conf *Configuration) error {
 	}
 
 	return nil
-}
-
-func InitLanguage(lang string) {
-	i18n.SetLanguage(lang)
 }

@@ -3,7 +3,6 @@ package i18n
 import (
 	"encoding/json"
 	"io/fs"
-	"path"
 	"sync"
 
 	"github.com/nicksnyder/go-i18n/v2/i18n"
@@ -12,39 +11,24 @@ import (
 
 var (
 	mu            sync.RWMutex
-	i18nBundle    *i18n.Bundle
 	i18nLocalizer *i18n.Localizer
 )
 
+// Init loads the Chinese message catalog used for server notifications.
 func Init(localesFs fs.FS) {
-	i18nBundle = i18n.NewBundle(language.English)
-	i18nBundle.RegisterUnmarshalFunc("json", json.Unmarshal)
-
-	root := "locales"
-	files, err := fs.ReadDir(localesFs, root)
-	if err != nil {
+	bundle := i18n.NewBundle(language.SimplifiedChinese)
+	bundle.RegisterUnmarshalFunc("json", json.Unmarshal)
+	if _, err := bundle.LoadMessageFileFS(localesFs, "locales/zh_cn.json"); err != nil {
 		panic(err)
 	}
-	for _, v := range files {
-		// fs.FS paths always use forward slashes, also on Windows.
-		file := path.Join(root, v.Name())
-		if _, err := i18nBundle.LoadMessageFileFS(localesFs, file); err != nil {
-			panic(err)
-		}
+
+	prefs := []string{"zh-CN", "zh"}
+	for _, tag := range bundle.LanguageTags() {
+		prefs = append(prefs, tag.String())
 	}
 
 	mu.Lock()
-	i18nLocalizer = i18n.NewLocalizer(i18nBundle, "en")
-	mu.Unlock()
-}
-
-// SetLanguage selects the language for localized server messages.
-func SetLanguage(lang string) {
-	if lang == "" {
-		return
-	}
-	mu.Lock()
-	i18nLocalizer = i18n.NewLocalizer(i18nBundle, lang)
+	i18nLocalizer = i18n.NewLocalizer(bundle, prefs...)
 	mu.Unlock()
 }
 

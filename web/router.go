@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/bitxeno/atvloadly/internal/app"
-	"github.com/bitxeno/atvloadly/internal/i18n"
 	"github.com/bitxeno/atvloadly/internal/ipa"
 	"github.com/bitxeno/atvloadly/internal/manager"
 	mcpserver "github.com/bitxeno/atvloadly/internal/mcp"
@@ -126,16 +125,6 @@ func registerRoutes(fi *fiber.App, reloadTask func() error) {
 	registerSigningRoutes(api)
 	api.Get("/hello", func(c *fiber.Ctx) error {
 		return c.SendString("hello world.")
-	})
-	api.Post("/lang/sync", func(c *fiber.Ctx) error {
-		lang := c.Query("lang")
-		accept := c.Get("Accept-Language")
-		if lang != "" {
-			service.SetLanguage(lang)
-		} else {
-			service.SetLanguage(accept)
-		}
-		return c.Status(http.StatusOK).JSON(apiSuccess(i18n.Localize("language")))
 	})
 	api.Get("/version", func(c *fiber.Ctx) error {
 		return c.Status(http.StatusOK).JSON(apiSuccess(app.Version))

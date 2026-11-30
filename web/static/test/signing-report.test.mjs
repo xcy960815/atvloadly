@@ -129,21 +129,19 @@ test("a report received as a whole message is emitted at once without a stray bl
   assert.deepEqual(splitter.push("\n"), { text: "\n", reports: [] });
 });
 
-test("every backend signing code is translated in every locale", () => {
+test("every backend signing code is translated in Chinese", () => {
   const codes = backendCodes();
   assert.ok(codes.includes("revocation_not_checked"));
-  for (const localeName of ["en", "sv", "zh_cn"]) {
-    const message = translate(loadLocale(localeName));
-    for (const code of codes) {
-      const text = signingCodeText(code, "english fallback", message);
-      assert.notEqual(text, "english fallback", `${localeName}: ${code}`);
-      assert.equal(text, message(`signing.codes.${code}`), `${localeName}: ${code}`);
-    }
+  const message = translate(loadLocale("zh_cn"));
+  for (const code of codes) {
+    const text = signingCodeText(code, "untranslated", message);
+    assert.notEqual(text, "untranslated", code);
+    assert.equal(text, message(`signing.codes.${code}`), code);
   }
 });
 
 test("unknown codes fall back to the backend message, then to the code", () => {
-  const message = translate(loadLocale("en"));
+  const message = translate(loadLocale("zh_cn"));
   const identity = (key) => key;
   assert.equal(signingCodeText("future_code", "Something new happened", message), "Something new happened");
   assert.equal(signingCodeText("future_code", "  ", identity), "future_code");

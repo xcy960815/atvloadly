@@ -15,47 +15,37 @@
 
 </div>
 
-<div align="center">
+atvloadly 是一个支持在 AppleTV 上侧载应用的 web 服务。底层通过使用 [PlumeImpactor](https://github.com/khcrysalis/PlumeImpactor) 实现侧载，并会自动刷新 App 以保证其长期可用性。服务通过 Docker 运行在 Linux/OpenWrt 上。
 
-English | [Svenska](docs/readme/README_sv.md) | [中文](docs/readme/README_cn.md) | [Српски (ћирилица)](docs/readme/README_sr.md) | [Srpski (latinica)](docs/readme/README_sr_Latn.md) | [Русский](docs/readme/README_ru.md) | [Tiếng Việt](docs/readme/README_vi.md)
 
-</div>
+## 主要功能
 
-atvloadly is a web service that supports sideloading app on Apple TV. It uses [Impactor](https://github.com/claration/Impactor) as the underlying technology for sideloading and automatically refreshes the app to ensure its long-term availability. It runs as a Docker service on Linux/OpenWrt.
+* 支持在 Linux/OpenWrt 上通过 Docker 部署
+* 支持 AppleTV 配对
+* 支持自动刷新 app
+* 支持跟踪 GitHub Releases / AltStore 源，手动或自动更新 app
+* 支持同时使用多个 Apple ID 帐号
+* 支持使用自有证书（P12 + 描述文件）签名，无需 Apple ID
+* 支持使用自定义 Bundle ID 安装应用（Apple ID 或 P12 均可），可与原应用共存
 
-This fork includes an optional per-app Apple TV restart after a full installation or source update. Enable the restart switch on the installation form for the apps that need it. Profile refreshes leave the TV running.
-
-To publish a new image, push a three-part numeric tag such as `0.1.1` on the maintenance branch. The Self-hosted Docker image workflow tests the code and pushes the Linux amd64 image to `ghcr.io/xcy960815/atvloadly`.
-
-## Features
-
-* Runs in Docker on Linux/OpenWrt
-* Supports AppleTV pairing
-* Supports automatic app refresh
-* Supports tracking GitHub releases / AltStore sources, with manual or automatic app updates
-* Supports use of multiple Apple ID accounts
-* Supports signing with your own certificate (P12 + provisioning profile), without an Apple ID
-* I18n support
-* Supports installing an app under a custom bundle identifier (Apple ID or P12), next to the original app
-
-## Screenshots
+## 截图
 
 <p align="center">
-  <img width="600" src="./docs/preview/home_en.png">
+  <img width="600" src="./docs/preview/home.png">
 </p>
 <p align="center">
-  <img width="600" src="./docs/preview/install_en.png">
+  <img width="600" src="./docs/preview/install.png">
 </p>
 
-To restart an Apple TV after sideloading, enable **Restart Apple TV after installation** on the app’s install form. The choice is saved with that app on that device and applies to reinstalls and background updates. The server waits for queued installs on the same TV to finish and requests one restart when a full installation with this option enabled succeeded. Profile-only refreshes do not trigger a restart. A restart interrupts playback. Installs submitted during a restart wait for the device to disconnect and its installation service to become reachable again. After three minutes they resume with the usual connectivity checks. Restart errors appear in the server log and leave the installation result intact.
+在 Apple TV 的安装页面开启 **安装完成后重启 Apple TV**，即可为这台设备上的这个应用保存选择。以后完整安装或自动更新成功后，atvloadly 会等同一台电视的待安装任务结束，再重启一次。仅刷新描述文件时不会重启。重启会中断播放。重启期间新提交的安装会等待设备断线、安装服务重新可用；等待三分钟后会恢复常规连接检查。重启请求失败可在服务器日志中查看。
 
-Docker images built from this version include the device client. When running the server outside Docker, this optional feature requires Python with `pymobiledevice3==11.58.0` installed in a virtual environment or system interpreter on the server's PATH (`python3` on macOS/Linux, `python` on Windows). The client uses the existing device pairing.
+从本版本构建的 Docker 镜像已包含重启所需的客户端。在 Docker 以外独立运行服务时，需要在服务能找到的 Python 虚拟环境或系统解释器（macOS/Linux 的 `python3`，Windows 的 `python`）中安装 `pymobiledevice3==11.58.0`。客户端使用现有设备配对。
 
-## Installation
+## 安装
 
-### Docker (Linux/OpenWrt)
+### Docker（Linux/OpenWrt）
 
-1. The Linux/OpenWrt host needs to install `avahi-daemon`.
+1. Linux/OpenWrt 宿主机需要安装 `avahi-deamon` 服务
    
    **OpenWrt：**
    ```
@@ -69,16 +59,16 @@ Docker images built from this version include the device client. When running th
    sudo systemctl restart avahi-daemon
    ```
 
-2. Please refer to the following command for installation, remember to modify the mount directory.
+2. 请参考下面的命令进行安装，记得修改下 mount 目录
    
    **Docker:**
    ```
    docker run --security-opt seccomp:unconfined -d --name=atvloadly --restart=always -p 5533:80 -v /path/to/mount/dir:/data -v /var/run/dbus:/var/run/dbus -v /var/run/avahi-daemon:/var/run/avahi-daemon ghcr.io/xcy960815/atvloadly:0.1.1
    ```
+   
+   宿主机的 `/var/run/dbus` 和`/var/run/avahi-daemon` 需要共享给 docker 容器使用
 
-   The `/var/run/dbus` and `/var/run/avahi-daemon` of the host machine need to be shared with the docker container for use.
-
-   If you want to use the HOST network and want to modify the listening port, you can add environment variables to container:
+   假如你想使用 HOST 网络环境，想修改监听端口，可以给容器添加环境变量：
 
    ```
    SERVICE_PORT=5533
@@ -86,102 +76,106 @@ Docker images built from this version include the device client. When running th
 
    **Docker Compose:**
 
-   For a new deployment, download both files into a new directory.
+   首次部署时，将以下两个文件下载到新目录。
 
    ```sh
    repo=https://raw.githubusercontent.com/xcy960815/atvloadly/master
    mkdir atvloadly && cd atvloadly && wget "$repo/docker-compose.yml" && wget "$repo/.env"
    ```
 
-   Each Linux amd64 release has two image tags, its version and `latest`. Compose defaults to `latest`, which follows new releases. To pin version 0.1.1, set `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1` in `.env`.
+   每个 Linux amd64 版本的镜像同时发布版本号标签和 `latest` 标签。Compose 默认使用 `latest` 跟随新版本。要固定使用 0.1.1，在 `.env` 中设置 `ATVLOADLY_IMAGE=ghcr.io/xcy960815/atvloadly:0.1.1`。
 
-   New deployments store data in `/data/apps/atvloadly/data`. When upgrading, set `DATA_DIR_PATH` in `.env` to your existing data directory (previously `/etc/atvloadly` by default) to reuse paired devices and apps. If migrating from the old Compose service named `atvloadly`, run `docker compose stop atvloadly` in its directory before replacing the Compose file to free the host port.
+   新部署的数据目录默认为 `/data/apps/atvloadly/data`。升级旧部署时，将 `.env` 中的 `DATA_DIR_PATH` 指向原数据目录（旧默认值为 `/etc/atvloadly`），即可继续使用已有的设备配对和应用记录。如果旧 Compose 服务名为 `atvloadly`，请在替换编排文件前，在原目录执行 `docker compose stop atvloadly` 释放端口。
 
-   Run these commands from the deployment directory to install or update.
+   在部署目录中运行以下命令即可安装或更新。
 
    ```sh
    docker compose pull
    docker compose up -d
    ```
 
-## Getting Started
+## 使用方法
 
-### Preparation (very important‼️)
+### 前期准备 (非常重要‼️)
 
-1. A burned account
-> Dedicated Apple ID installation account, both free or developer accounts are acceptable (**For security reasons, avoid using commonly used accounts. Instead, create a burned account for installation!**)
-> A free Apple ID allows only a few signing certificates, shared by every sideloading tool that uses the account. When atvloadly cannot create one because the account is full, it never revokes a certificate on its own: the install page asks which certificate, if any, may be revoked.
-2. A phone to 2FA Verification
-> atvloadly needs to be authorized as a trusted device (it will be virtualized as a MacBook). When logging in, Apple will send a 2FA verification code to the registered phone number of your account or to a device that has already logged in with the installation account. Please authorize and verify promptly.
+1. 专用的 Apple ID 安装帐号
+> 免费或开发者帐号都可以（**为了安全考虑，请不要使用常用帐号安装！**)
+2. 用于接收 2FA 验证码的手机
+> atvloadly 需要授权才能正常使用（会虚拟为一台 MacBook），登陆时苹果会向你安装帐号的注册手机号或已登陆了安装帐号的设备发送 2FA 验证码，请及时授权验证。
 
-### Operation process
 
-1. Open the Apple TV settings menu, select `Remote and Devices -> Remote App and Devices`, enter pairing mode.
-2. Open the web management page, normally it will display the pairable `AppleTV`.
-3. Click on the `AppleTV` device to enter the pairing page and complete the pairing operation.
-4. After successful pairing, return to the home page, where the connected `AppleTV` will be displayed.
-5. Click on the connected `AppleTV` to enter the sideload installation page, select the IPA file that needs to be sideloaded, and click `Install`.
+### 操作流程
 
-### External certificate (P12) signing
+1. 打开 Apple TV 设置菜单，选择 `遥控器与设备 -> 遥控器App与设备`，进入配对模式
+2. 打开 Web 管理页面，正常会显示可配对的 `AppleTV`
+3. 点击 `AppleTV` 设备进入配对页面，并完成配对操作。
+4. 配对成功后返回首页，将显示已连接的 `AppleTV` 
+5. 点击已连接的 `AppleTV` 进入侧载安装页面，选择需要侧载的 IPA 文件并点击`安装`。
 
-If you already own a code signing certificate, you can import its `.p12` (with its password, which may be empty) and a matching `.mobileprovision` profile (a **tvOS** profile listing the Apple TV UDID for an Apple TV), then choose **External certificate** on the install page. No Apple ID is asked for or used. Apps signed this way are not refreshed automatically: they expire at the earlier of the certificate and profile expiries, and reinstalling with the same certificate and profile does not extend that date. After replacing the profile (or with a new identity), reinstall or update the app to apply the new expiry. They can be installed from and track a source (GitHub releases or AltStore), their updates being signed with the same identity.
+### 外部证书（P12）签名
 
-The private keys are stored encrypted with a deployment key file (`signing.key_file`, default `/data/keys/signing-identity.key`): back it up together with the database. atvloadly has no authentication, so keep it on a trusted network.
+如果你已有代码签名证书，可以导入其 `.p12` 文件（及其密码，密码可以为空）和匹配的 `.mobileprovision` 描述文件（安装到 AppleTV 时需要包含该 AppleTV UDID 的 **tvOS** 描述文件），然后在安装页面选择**外部证书**。此模式不会要求也不会使用任何 Apple ID。以此方式签名的 App 不会自动刷新：到期时间取证书与描述文件中较早的到期时间，使用相同的证书和描述文件重新安装不会延长该日期。替换描述文件（或使用新的签名身份）后，重新安装或更新 App 即可应用新的到期时间。这些 App 同样可以从源（GitHub Releases 或 AltStore）安装并跟踪该源，其更新使用同一签名身份签名。
 
-[>> External certificate guide](./docs/external-certificate.md)
+私钥使用部署密钥文件加密存储（配置项 `signing.key_file`，默认 `/data/keys/signing-identity.key`），请将其与数据库一起备份。atvloadly 没有登录鉴权，请只在可信网络中使用。
 
-## FAQ
+[>> 外部证书使用说明（英文）](./docs/external-certificate.md)
 
-1. How many apps can be installed with a free account?
+## 常见问题
 
-> Each free Apple ID can register up to 10 apps and activate up to 3 apps simultaneously. Installing more than 3 will cause previously installed apps to become unavailable.
+1、免费帐号可以安装多少个应用
 
-2. Unable to find AppleTV
+> 每个免费帐号最多注册 10 个 App，而且只能同时激活 3 个 App，安装超过 3 个后，会导致前面已安装的 App 变为不可用
 
-> 1. Please turn off the VPN, restart the AppleTV, re-enter pairing mode, make sure **[Tool]** can detect devices of the `_remotepairing-manual-pairing._tcp` type, and pair again.
+2、找不到 AppleTV
+
+> 1. 请关闭 VPN，并重启 AppleTV，重新进入配对模式，确保在[**工具**]菜单中能发现 `_remotepairing-manual-pairing._tcp` 类型的设备，并重新配对连接
 >
-> 2. Try restarting the `avahi-daemon` service.
+> 2. 尝试重启 `avahi-daemon` 服务
 >
-> 3. Compose already uses `privileged: true`. With `docker run`, try replacing `--security-opt seccomp:unconfined` with `--privileged`.
+> 3. Compose 已启用 `privileged: true`。如果使用 `docker run`，可尝试将 `--security-opt seccomp:unconfined` 改为 `--privileged`。
 
-3. Failed to log in to Apple account
+3、登陆苹果帐号失败
 
-> This may have triggered Apple's risk control. Apple has login restrictions for certain regions. Alternatively, try creating a new account.
+> 可能触发了苹果的风控，苹果对部分地区登录有限制。或者新建个帐号再试下。
 
-4. IPA crashes after installation
+4、IPA 安装后闪退
 
-> If the IPA requires permissions such as CloudKit, only paid developer accounts can sign and enable them. After sideloading with atvloadly, the IPA's `Bundle Identifier` will be modified, and some IPAs may restrict this, causing crashes.
+> 假如 IPA 需要 CloudKit 等权限，只有付费开发者帐号才能签名开通。atvloadly 侧载后会修改 IPA 的 `Bundle Identifier`，部分 IPA 也会限制导致闪退。
 
-5. Installation failure after system upgrade.
+5、升级系统后安装失败
 
-> After upgrading the system, re-pairing is required. Generally, newly released systems are not supported. It is recommended to disable automatic system updates.
+> 升级系统后需要重新配对，一般新出的系统都不支持，建议关闭系统自动更新
 
-6. Can App-specific passwords be used for passwords? Is it more secure this way?
+6、密码可以使用 App-specific password 吗，这样安全些
 
-> Currently does not support it.
+> 目前不支持
 
 ## API
 
-- `/healthcheck`: Return service health status (200 indicates normal, 503 indicates that an app has expired).
+- `/healthcheck`: 返回服务健康状态（200 表示运行正常，503 表示有 app 过期了）
 
-- `/mcp`: MCP service api, streamable http transport, can connect to AI Agent to install or refresh apps.
+- `/mcp`: MCP 服务接口，Streamable HTTP传输方式，可以接入 AI Agent 安装或刷新 app
+
+## 推荐开源 App
+
+[>> wiki](https://github.com/xcy960815/atvloadly/wiki/AppleTV-App)
 
 
-## How to build
+## 如何开发编译
 
 [>> wiki](https://github.com/xcy960815/atvloadly/wiki/How-to-build)
 
-## Credits
+## 致谢
 
-[Impactor](https://github.com/claration/Impactor): the sideload core
+[Impactor](https://github.com/claration/Impactor)：侧载核心
 
-[idevice](https://github.com/jkcoxson/idevice): libimobiledevice in pure Rust
+[idevice](https://github.com/jkcoxson/idevice)：纯 Rust 实现的 libimobiledevice
 
-[usbmuxd2](https://github.com/tihmstar/usbmuxd2): usbmuxd implementation for linux
+[usbmuxd2](https://github.com/tihmstar/usbmuxd2)：Linux 上的 usbmuxd 实现
 
-[frida-core:](https://github.com/frida/frida-core): remote pairing connection reference
+[frida-core:](https://github.com/frida/frida-core): 远程配对连接参考
 
-## Disclaimer
+## 免责声明
 
-* This software is only for learning and communication purposes. The author does not assume any legal responsibility for the security risks or losses caused by the use of this software.
-* Before using this software, you should understand and bear corresponding risks, including but not limited to account freezing, which are unrelated to this software.
+* 本软件仅供学习交流使用，作者不对用户因使用本软件造成的安全风险或损失承担任何法律责任；
+* 在使用本软件之前，你应了解并承担相应的风险，包括但不限于账号被冻结等，与本软件无关；

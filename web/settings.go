@@ -20,7 +20,6 @@ type safeUpdateSettings struct {
 // safeSettingsResponse mirrors app.SettingsConfiguration but replaces the
 // update section with its safe projection.
 type safeSettingsResponse struct {
-	App          any                `json:"app"`
 	Task         any                `json:"task"`
 	Update       safeUpdateSettings `json:"update"`
 	Notification any                `json:"notification"`
@@ -36,7 +35,6 @@ func safeSettings() safeSettingsResponse {
 		update.ReleaseNotify = s.Update.ReleaseNotify
 		update.GitHubTokenSet = app.GitHubTokenConfigured()
 		return safeSettingsResponse{
-			App:          s.App,
 			Task:         s.Task,
 			Update:       update,
 			Notification: s.Notification,

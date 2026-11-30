@@ -2,13 +2,6 @@ import request from "@/utils/request";
 import { uploadRequestConfig } from "@/utils/upload-guard.mjs";
 
 export default {
-  syncLang: (params) => {
-    return request({
-      url: '/api/lang/sync',
-      method: "post",
-      params
-    });
-  },
   getVersion: () => {
     return request({
       url: "/api/version",

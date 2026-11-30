@@ -17,19 +17,17 @@ function translate(locale) {
   return (key) => key.split(".").reduce((value, part) => value?.[part], locale);
 }
 
-test("explains an unavailable App Group in every supported locale", () => {
+test("explains an unavailable App Group in Chinese", () => {
   const unavailableGroup = [
     "Developer API error 35:",
     "An Application Group with Identifier 'group.example.app.TEAMID' is not available.",
   ].join("\n");
+  const message = translate(loadLocale("zh_cn"));
 
-  for (const localeName of ["en", "sv", "zh_cn"]) {
-    const message = translate(loadLocale(localeName));
-    assert.equal(
-      installFailureMessage(unavailableGroup, message),
-      message("install.toast.app_group_unavailable"),
-    );
-  }
+  assert.equal(
+    installFailureMessage(unavailableGroup, message),
+    message("install.toast.app_group_unavailable"),
+  );
 });
 
 test("offers only pending refreshes that stopped at the certificate limit", () => {
@@ -54,7 +52,7 @@ test("offers only pending refreshes that stopped at the certificate limit", () =
 });
 
 test("retains the generic failure message for unrelated errors", () => {
-  const message = translate(loadLocale("en"));
+  const message = translate(loadLocale("zh_cn"));
 
   assert.equal(
     installFailureMessage("Installation failed with exit status 1", message),

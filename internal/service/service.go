@@ -15,7 +15,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/bitxeno/atvloadly/internal/app"
-	"github.com/bitxeno/atvloadly/internal/i18n"
 	"github.com/bitxeno/atvloadly/internal/log"
 	"github.com/bitxeno/atvloadly/internal/manager"
 	"github.com/bitxeno/atvloadly/internal/model"
@@ -162,26 +161,6 @@ func CheckAfcService(ctx context.Context, id string) error {
 
 func GetValidName(name string) string {
 	return strings.ToLower(regValidName.ReplaceAllString(name, ""))
-}
-
-func SetLanguage(lang string) {
-	if lang == "" {
-		return
-	}
-	lang = strings.ToLower(lang)
-	// get first one language from http [Accept-Language] header
-	if strings.Contains(lang, ",") {
-		lang = strings.Split(lang, ",")[0]
-	}
-	if strings.Contains(lang, ";") {
-		lang = strings.Split(lang, ";")[0]
-	}
-	if app.Settings.App.Language != lang {
-		app.Settings.App.Language = lang
-		app.SaveSettings()
-
-		i18n.SetLanguage(lang)
-	}
 }
 
 // UpdateCoreADI downloads the latest Apple Music APK and saves it to DataDir/PlumeImpactor/lib

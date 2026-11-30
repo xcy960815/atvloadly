@@ -79,9 +79,7 @@ return c.Status(http.StatusOK).JSON(apiError("error message"))
 - Auto-migration at [bootstrap.go](internal/app/bootstrap.go) line 91
 
 ### i18n
-- Uses `go-i18n/v2` ([internal/i18n/](internal/i18n/))
-- Translation files: [internal/i18n/locales/](internal/i18n/locales/)
-- User language preference synced via `/api/lang/sync`
+- The product is Chinese only. Server notifications use `go-i18n/v2` ([internal/i18n/](internal/i18n/)) with [locales/zh_cn.json](locales/zh_cn.json). The web UI loads the same file through i18next.
 
 ### Comments
 - **Mandatory**: All code comments and documentation MUST be written in English, even if the user asks in another language.
