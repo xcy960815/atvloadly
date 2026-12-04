@@ -49,6 +49,10 @@ go test -run TestCommand_CombinedOutput ./internal/exec/
 
 # Run tests for specific package
 go test ./internal/service/
+
+# Run the Apple TV Python client tests (needs pymobiledevice3==11.58.0;
+# see docs/misc/apple-tv-top-shelf-lock.md for a virtual environment)
+python3 -m unittest discover -s internal/manager -p 'test_*.py'
 ```
 
 ## Lint Commands
