@@ -78,7 +78,6 @@ type installOperationKey struct {
 	SourceBuildID       string
 	SourcePrerelease    bool
 	SourceAutoUpdate    bool
-	QuitBeforeUpdate    bool
 }
 
 type BatchInfo struct {
@@ -327,7 +326,6 @@ func installKey(v model.InstalledApp) installOperationKey {
 		SourceBuildID:       v.Source.BuildID,
 		SourcePrerelease:    v.Source.Prerelease,
 		SourceAutoUpdate:    v.Source.AutoUpdate,
-		QuitBeforeUpdate:    v.Source.QuitBeforeUpdate,
 	}
 }
 
@@ -407,7 +405,6 @@ func (t *Task) tryInstallApp(item TaskItem) bool {
 		manager.ReleaseUploadTempFiles(item.App.IpaPath, item.App.Icon, item.App.CustomIconPath, origIpaPath, origIcon, origCustomIcon)
 		installMgr.Close()
 	}()
-	var quitNote string
 	if item.App.ID != 0 {
 		current, lookupErr := service.GetApp(item.App.ID)
 		if lookupErr != nil {
@@ -415,22 +412,17 @@ func (t *Task) tryInstallApp(item TaskItem) bool {
 			return false
 		}
 		v.RemoveExtensions = current.RemoveExtensions
-		if shouldQuitForSourceUpdate(item.App, *current) {
-			outcome, quitErr := quitForSourceUpdate(*current)
-			if quitErr != nil {
-				quitNote = fmt.Sprintf("Could not quit %s before source update: %v. Continuing installation.", current.DisplayName(), quitErr)
-				log.Warnf("%s", quitNote)
-			} else {
-				quitNote = fmt.Sprintf("Before source update of %s: %s", current.DisplayName(), outcome)
-				log.Infof("%s", quitNote)
-			}
+		v.RestartAfterInstall = current.RestartAfterInstall
+	}
+	if shouldRestartAppleTV(v, refresh) {
+		log.Infof("Restarting Apple TV %s before installing %s", v.UDID, v.IpaName)
+		if err := manager.RestartAppleTV(context.Background(), v.UDID); err != nil {
+			installMgr.WriteLog("Restart Apple TV before install failed: " + err.Error() + "\n")
+			t.handleInstallFailure(item, v, fmt.Errorf("restart Apple TV before install: %w", err))
+			return false
 		}
 	}
 	result, err := t.runInternal(v, refresh, installMgr)
-	// The engine resets its captured output at the start of an attempt.
-	if quitNote != "" {
-		installMgr.WriteLog("\n" + quitNote + "\n")
-	}
 
 	success := err == nil
 	if success {
@@ -469,18 +461,7 @@ func (t *Task) tryInstallApp(item TaskItem) bool {
 
 	// Track batch progress and send aggregated notification
 	t.trackBatchProgress(item, success, err)
-	if refresh {
-		return false
-	}
-	if item.App.ID != 0 && !update {
-		current, err := service.GetApp(item.App.ID)
-		if err != nil {
-			log.Err(err).Msg("Could not read the current restart preference")
-			return false
-		}
-		return current.RestartAfterInstall
-	}
-	return v.RestartAfterInstall
+	return shouldRestartAppleTV(v, refresh)
 }
 
 func (t *Task) handleInstallFailure(item TaskItem, v model.InstalledApp, err error) {
@@ -743,6 +724,12 @@ func usesRefreshMode(v model.InstalledApp, reinstall bool) bool {
 // (see service.ApplyBuild), which must be signed again.
 func isSourceUpdate(v model.InstalledApp) bool {
 	return v.ID != 0 && ipa.IsRemoteURL(v.IpaPath)
+}
+
+// shouldRestartAppleTV reports whether the Apple TV is restarted around a full
+// installation of v: a refresh only renews the profiles of the running app.
+func shouldRestartAppleTV(v model.InstalledApp, refresh bool) bool {
+	return !refresh && v.RestartAfterInstall && v.DeviceClass == string(model.DeviceClassAppleTV)
 }
 
 // failureDescription is the notification text of an installation failure.

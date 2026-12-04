@@ -43,16 +43,6 @@
             <input type="checkbox" class="toggle toggle-success" v-model="autoUpdate" />
           </label>
 
-          <label v-if="app.device_class === 'AppleTV'" class="label cursor-pointer justify-between items-center gap-x-4">
-            <div class="flex items-center">
-              <span class="label-text">{{ $t("install.form.source.quit_before_update") }}</span>
-              <div class="tooltip" :data-tip="$t('install.form.source.quit_before_update_tips')">
-                <div class="w-4 h-4 text-secondary-content"><HelpIcon /></div>
-              </div>
-            </div>
-            <input type="checkbox" class="toggle toggle-warning" v-model="quitBeforeUpdate" />
-          </label>
-
           <label class="label cursor-pointer justify-start gap-x-2" v-if="sourceChanged">
             <input type="checkbox" class="checkbox checkbox-sm" v-model="alreadyInstalled" />
             <span class="label-text whitespace-normal">{{
@@ -113,7 +103,6 @@ export default {
       pickerKey: 0,
       selection: null,
       autoUpdate: false,
-      quitBeforeUpdate: false,
       alreadyInstalled: false,
       busy: false,
     };
@@ -158,7 +147,6 @@ export default {
       this.app = app;
       this.selection = null;
       this.autoUpdate = app.source.auto_update;
-      this.quitBeforeUpdate = app.source.quit_before_update;
       this.alreadyInstalled = false;
       this.pickerKey++;
       this.visible = true;
@@ -174,7 +162,6 @@ export default {
         filter,
         prerelease: s.prerelease,
         auto_update: this.autoUpdate,
-        quit_before_update: this.quitBeforeUpdate,
         installed_build_id: markInstalled && this.sourceChanged && this.alreadyInstalled ? s.build.id : "",
       });
       this.app = res.data;
@@ -199,7 +186,7 @@ export default {
       try {
         // The update installs the tracked source, so persist the source first.
         // A new filter of the same source is saved only once the update installs.
-        const filter = installLinkFilter(this.app.source, s, this.autoUpdate, this.quitBeforeUpdate);
+        const filter = installLinkFilter(this.app.source, s, this.autoUpdate);
         if (filter !== null) {
           await this.link(false, filter);
         }

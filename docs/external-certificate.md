@@ -360,10 +360,9 @@ accepted in the install message of the `/ws/install` WebSocket (`signing_mode`,
 `install_app` tool (`signing_identity_id`, `remove_extensions`,
 `custom_identifier`, `custom_icon_path`). With an external certificate, the install message also
 accepts `source` (`kind`, `url`, `filter`, `prerelease`, `auto_update`,
-`quit_before_update`, `build_id`). With a local `ipa_path` returned by `/api/sources/download`, the
+`build_id`). With a local `ipa_path` returned by `/api/sources/download`, the
 server records the build and signs that file; with a remote one, it downloads
-the build from the source. On Apple TV, `quit_before_update` allows subsequent
-manual or scheduled updates from the source to close the running app.
+the build from the source.
 
 In the plan, `bundles[].expected_application_identifier` is the application
 identifier the engine will sign each bundle with, `signed_main_bundle_id` the

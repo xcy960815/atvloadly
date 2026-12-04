@@ -30,7 +30,6 @@ type SourceInput struct {
 	Filter           string `json:"filter"`
 	Prerelease       bool   `json:"prerelease"`
 	AutoUpdate       bool   `json:"auto_update"`
-	QuitBeforeUpdate bool   `json:"quit_before_update"`
 	InstalledBuildID string `json:"installed_build_id"` // optional: "the installed version is already this build"
 }
 
@@ -55,7 +54,6 @@ func sourceColumns(s model.AppSource) map[string]any {
 	cols["source_filter"] = s.Filter
 	cols["source_prerelease"] = s.Prerelease
 	cols["source_auto_update"] = s.AutoUpdate
-	cols["source_quit_before_update"] = s.QuitBeforeUpdate
 	return cols
 }
 
@@ -247,12 +245,11 @@ func ResolveSourceInstall(v *model.InstalledApp) error {
 	}
 
 	settings := model.AppSource{
-		Kind:             in.Kind,
-		URL:              location,
-		Filter:           in.Filter,
-		Prerelease:       in.Prerelease,
-		AutoUpdate:       in.AutoUpdate,
-		QuitBeforeUpdate: in.QuitBeforeUpdate && v.DeviceClass == string(model.DeviceClassAppleTV),
+		Kind:       in.Kind,
+		URL:        location,
+		Filter:     in.Filter,
+		Prerelease: in.Prerelease,
+		AutoUpdate: in.AutoUpdate,
 	}
 	if v.IsExternalSigning() && !ipa.IsRemoteURL(v.IpaPath) {
 		v.Source = installedBuild(settings, b)
@@ -359,7 +356,6 @@ func LinkSource(id uint, in SourceInput) (*model.InstalledApp, error) {
 		s = model.AppSource{}
 	}
 	s.Kind, s.URL, s.Filter, s.Prerelease, s.AutoUpdate = in.Kind, location, in.Filter, in.Prerelease, in.AutoUpdate
-	s.QuitBeforeUpdate = in.QuitBeforeUpdate && app.DeviceClass == string(model.DeviceClassAppleTV)
 
 	if in.InstalledBuildID != "" {
 		feed, err := fetchSource(in.Kind, location)

@@ -19,22 +19,16 @@ import (
 //go:embed apple_tv.py
 var appleTVScript string
 
-// QuitAppleTVApp closes the running user app with the exact signed bundle ID.
-// It returns a log message when the app exited, was already stopped, or was absent.
-func QuitAppleTVApp(ctx context.Context, dev *model.Device, bundleID string) (string, error) {
+func runAppleTVRestart(ctx context.Context, dev *model.Device) error {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	return runAppleTVAction(ctx, dev, "quit", bundleID)
-}
-
-func runAppleTVAction(ctx context.Context, dev *model.Device, action, bundleID string) (string, error) {
 	if dev == nil || dev.DeviceClass != string(model.DeviceClassAppleTV) || dev.UDID == "" {
-		return "", errors.New("a paired Apple TV with a device identifier is required")
+		return errors.New("a paired Apple TV with a device identifier is required")
 	}
-	args := []string{"-I", "-c", appleTVScript, action, string(dev.Connection), dev.UDID, bundleID}
+	args := []string{"-I", "-c", appleTVScript, string(dev.Connection), dev.UDID}
 	if dev.Connection == model.DeviceConnectionRemote {
 		if err := PrepareManualDevice(ctx, dev); err != nil {
-			return "", err
+			return err
 		}
 		args = append(args, dev.IP, strconv.Itoa(int(dev.Port)), filepath.Join(app.RemotePairingDir(), dev.UDID+".plist"))
 	}
@@ -42,16 +36,15 @@ func runAppleTVAction(ctx context.Context, dev *model.Device, action, bundleID s
 	if runtime.GOOS == "windows" {
 		python = "python"
 	}
-	output, err := exec.CommandContext(ctx, python, args...).Output()
-	if err != nil {
+	if _, err := exec.CommandContext(ctx, python, args...).Output(); err != nil {
 		if ctx.Err() != nil {
-			return "", ctx.Err()
+			return ctx.Err()
 		}
 		var exit *exec.ExitError
 		if errors.As(err, &exit) && len(exit.Stderr) > 0 {
-			return "", fmt.Errorf("%w: %s", err, strings.TrimSpace(string(exit.Stderr)))
+			return fmt.Errorf("%w: %s", err, strings.TrimSpace(string(exit.Stderr)))
 		}
-		return "", err
+		return err
 	}
-	return strings.TrimSpace(string(output)), nil
+	return nil
 }

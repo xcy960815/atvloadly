@@ -251,8 +251,6 @@
                 },
                 "auto_update": "自动安装更新",
                 "auto_update_tips": "新版本会在自动刷新的运行时间段内安装，即使应用还不需要刷新，并使用同一帐号或签名身份签名。",
-                "quit_before_update": "更新前退出此应用",
-                "quit_before_update_tips": "手动或定时从此来源更新时，会尝试退出 Apple TV 上正在运行的此应用。正在播放的内容会中断。",
                 "select_build": "请先获取来源并选择要安装的 IPA。",
                 "choose_saved_app_tips": "已保存的来源包含多个应用，请选择要安装的应用。",
                 "saved": {
@@ -311,7 +309,7 @@
             },
             "restart_after_install": {
                 "label": "安装完成后重启 Apple TV",
-                "tips": "记住此应用的选择。完整安装或更新成功后，等这台电视的安装队列结束再重启一次。重启会中断播放。"
+                "tips": "记住此应用的选择。完整安装、更新或重新安装前会先重启一次 Apple TV 以释放正在运行的应用和扩展，安装完成后等这台电视的队列结束再重启一次。重启会中断播放。"
             },
             "extensions": {
                 "remove_extensions": "移除扩展插件",

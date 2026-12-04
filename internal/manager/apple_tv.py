@@ -1,9 +1,7 @@
-"""Operate on one Apple TV over the installer's existing paired connection."""
+"""Restart one Apple TV over the installer's existing paired connection."""
 
 import asyncio
 import plistlib
-import re
-import signal
 import sys
 from pathlib import Path
 
@@ -11,9 +9,6 @@ from pymobiledevice3.lockdown import create_using_usbmux
 from pymobiledevice3.remote.tunnel_service import RemotePairingTunnelService
 from pymobiledevice3.remote.userspace_tunnel import TunnelProvider, UserspaceRsdTunnel
 from pymobiledevice3.services.diagnostics import DiagnosticsService
-from pymobiledevice3.services.dvt.instruments.dvt_provider import DvtProvider
-from pymobiledevice3.services.dvt.instruments.process_control import ProcessControl
-from pymobiledevice3.services.installation_proxy import InstallationProxyService
 
 
 class PlumePairing(RemotePairingTunnelService):
@@ -30,64 +25,17 @@ class PlumePairing(RemotePairingTunnelService):
         return self.record
 
 
-async def quit_app(device, bundle_id):
-    if not re.fullmatch(r"[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*", bundle_id):
-        raise ValueError("An exact application bundle identifier is required")
-
-    async with InstallationProxyService(device) as proxy:
-        apps = await proxy.lookup({
-            "BundleIDs": [bundle_id],
-            "ReturnAttributes": ["CFBundleIdentifier", "ApplicationType"],
-        })
-    if apps is None:
-        raise RuntimeError("Apple TV did not return the installed application lookup")
-    app = apps.get(bundle_id)
-    if app is None:
-        return "App is not installed"
-    if app.get("CFBundleIdentifier") != bundle_id or app.get("ApplicationType") != "User":
-        raise ValueError("Only an exactly matching user-installed application can be closed")
-
-    async with DvtProvider(device) as dvt, ProcessControl(dvt) as control:
-        pid = await control.process_identifier_for_bundle_identifier(bundle_id)
-        if pid == 0:
-            return "App is not running"
-        if not isinstance(pid, int) or pid <= 1:
-            raise RuntimeError("Apple TV returned an invalid application process identifier")
-
-        for sig in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                await control.signal(pid, sig)
-            except Exception:
-                # The app may have exited between the PID lookup and the signal.
-                if await control.process_identifier_for_bundle_identifier(bundle_id) == 0:
-                    return "App exited"
-                raise
-            for _ in range(10):
-                await asyncio.sleep(0.2)
-                current = await control.process_identifier_for_bundle_identifier(bundle_id)
-                if current == 0:
-                    return "App exited"
-                if current != pid:
-                    raise RuntimeError("The app process changed while waiting for it to exit")
-        raise RuntimeError("Apple TV did not confirm the app exited")
-
-
-async def run(device, udid, action, bundle_id):
+async def run(device, udid):
     if device.udid != udid or not (device.product_type or "").startswith("AppleTV"):
         raise ValueError("The connected device does not match the target Apple TV")
-    if action == "restart":
-        async with DiagnosticsService(device) as diagnostics:
-            await diagnostics.restart()
-    elif action == "quit":
-        print(await quit_app(device, bundle_id))
-    else:
-        raise ValueError("Unsupported Apple TV action")
+    async with DiagnosticsService(device) as diagnostics:
+        await diagnostics.restart()
 
 
-async def main(action, connection, udid, bundle_id, *endpoint):
+async def main(connection, udid, *endpoint):
     if connection == "Lockdown":
         async with await create_using_usbmux(serial=udid, autopair=False) as device:
-            await run(device, udid, action, bundle_id)
+            await run(device, udid)
     elif connection == "RPPairing":
         async def connect():
             service = PlumePairing(udid, *endpoint)
@@ -95,7 +43,7 @@ async def main(action, connection, udid, bundle_id, *endpoint):
             return TunnelProvider(service)
 
         async with UserspaceRsdTunnel(provider_factory=connect) as device:
-            await run(device, udid, action, bundle_id)
+            await run(device, udid)
     else:
         raise ValueError("Unsupported device connection")
 

@@ -220,10 +220,9 @@ func TestRestartPreferenceSurvivesSourceUpdates(t *testing.T) {
 	// A pending update finishes after a manual install changes both toggles.
 	app.RestartAfterInstall, app.RemoveExtensions = false, true
 	app.Source.AutoUpdate = true
-	app.Source.QuitBeforeUpdate = true
 	save(app)
 	saved, err = SaveSourceUpdate(updated)
-	if err != nil || saved.RestartAfterInstall || !saved.RemoveExtensions || !saved.Source.AutoUpdate || !saved.Source.QuitBeforeUpdate {
+	if err != nil || saved.RestartAfterInstall || !saved.RemoveExtensions || !saved.Source.AutoUpdate {
 		t.Fatalf("queued update restored stale options: %+v, err=%v", saved, err)
 	}
 	app.RemoveExtensions = false
@@ -495,25 +494,20 @@ func TestResolveSourceInstall(t *testing.T) {
 
 	v := model.InstalledApp{IpaName: "shown", DeviceClass: "AppleTV", IpaPath: "https://attacker.example/evil.ipa"}
 	v.Source = model.AppSource{
-		Kind: source.KindAltStore, URL: " " + u + " ", Filter: "com.example.alpha", AutoUpdate: true, QuitBeforeUpdate: true, BuildID: alpha.ID,
+		Kind: source.KindAltStore, URL: " " + u + " ", Filter: "com.example.alpha", AutoUpdate: true, BuildID: alpha.ID,
 		CheckedAt: timePtr(time.Now()), CheckError: "client", LatestBuildID: "x", FailedBuildID: "y",
 	}
 	if err := ResolveSourceInstall(&v); err != nil {
 		t.Fatalf("ResolveSourceInstall: %v", err)
 	}
 	want := model.AppSource{
-		Kind: source.KindAltStore, URL: u, Filter: "com.example.alpha", AutoUpdate: true, QuitBeforeUpdate: true,
+		Kind: source.KindAltStore, URL: u, Filter: "com.example.alpha", AutoUpdate: true,
 		BuildID: alpha.ID, Version: "2.0", BuildName: "Alpha-2.0.ipa", BuildDate: &alpha.Date,
 	}
 	if v.IpaPath != alpha.DownloadURL {
 		t.Fatalf("IpaPath = %q, want %q", v.IpaPath, alpha.DownloadURL)
 	}
 	assertSource(t, v.Source, want)
-
-	v.DeviceClass = "iPhone"
-	if err := ResolveSourceInstall(&v); err != nil || v.Source.QuitBeforeUpdate {
-		t.Fatalf("iPhone cannot enable quitting before source updates: %+v, %v", v.Source, err)
-	}
 
 	bad := model.InstalledApp{}
 	bad.Source = model.AppSource{Kind: source.KindAltStore, URL: u, Filter: "com.example.beta", BuildID: alpha.ID}
@@ -673,22 +667,6 @@ func TestLinkUpdateAndUntrackSource(t *testing.T) {
 	}
 	if s := linked.Source; s.BuildID != alpha.ID || s.Version != "2.0" || s.BuildName != "Alpha-2.0.ipa" || s.LatestBuildID != "" || s.FailedBuildID != "" || s.AutoUpdate {
 		t.Fatalf("linked source = %+v", s)
-	}
-
-	// Editing this preference neither enables scheduled updates nor replaces the installed build.
-	prefs := SourceInput{Kind: source.KindAltStore, URL: u, Filter: "com.example.alpha", QuitBeforeUpdate: true}
-	linked, err = LinkSource(installed.ID, prefs)
-	if err != nil || !linked.Source.QuitBeforeUpdate || linked.Source.AutoUpdate || linked.Source.BuildID != alpha.ID {
-		t.Fatalf("enable quitting before a manual update: %+v, %v", linked, err)
-	}
-	target, err = PrepareSourceUpdate(installed.ID, alpha.ID, "")
-	if err != nil || !target.Source.QuitBeforeUpdate {
-		t.Fatalf("manual update lost preference: %+v, %v", target.Source, err)
-	}
-	prefs.QuitBeforeUpdate = false
-	linked, err = LinkSource(installed.ID, prefs)
-	if err != nil || linked.Source.QuitBeforeUpdate || linked.Source.BuildID != alpha.ID {
-		t.Fatalf("disable quitting before an update: %+v, %v", linked, err)
 	}
 
 	if err := UntrackSource(installed.ID); err != nil {

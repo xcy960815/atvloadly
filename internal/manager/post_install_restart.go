@@ -12,7 +12,7 @@ import (
 
 var postInstallRestarts = installRestarts{
 	devices: make(map[string]*deviceInstalls),
-	restart: restartAppleTV,
+	restart: func(udid string) error { return RestartAppleTV(context.Background(), udid) },
 }
 
 type deviceInstalls struct {
@@ -74,7 +74,8 @@ func (r *installRestarts) finish(udid string, state *deviceInstalls, request boo
 	}()
 }
 
-func restartAppleTV(udid string) error {
+// RestartAppleTV restarts udid and returns once it is reachable again.
+func RestartAppleTV(ctx context.Context, udid string) error {
 	dev, ok := GetDeviceByUDID(udid)
 	if !ok {
 		return fmt.Errorf("device is no longer connected")
@@ -83,18 +84,18 @@ func restartAppleTV(udid string) error {
 		return nil
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	restartCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
-	if _, err := runAppleTVAction(ctx, dev, "restart", ""); err != nil {
+	if err := runAppleTVRestart(restartCtx, dev); err != nil {
 		return err
 	}
-	log.Infof("Requested post-install Apple TV restart for %s", udid)
-	recovery, stop := context.WithTimeout(context.Background(), 3*time.Minute)
+	log.Infof("Requested Apple TV restart for %s", udid)
+	recoveryCtx, stop := context.WithTimeout(ctx, 3*time.Minute)
 	defer stop()
 	// The request was acknowledged before tvOS shut down. An AFC response
 	// from the old session does not establish that a new install can start.
-	err := waitForRestart(recovery, 2*time.Second, func() bool {
-		return checkAfcServiceStatus(recovery, udid) == nil
+	err := waitForRestart(recoveryCtx, 2*time.Second, func() bool {
+		return checkAfcServiceStatus(recoveryCtx, udid) == nil
 	})
 	if err != nil {
 		return fmt.Errorf("restart acknowledged, device reconnect unconfirmed: %w", err)

@@ -357,15 +357,6 @@
                   v-model="form.auto_update"
                 />
               </label>
-              <label v-if="device?.device_class === 'AppleTV'" class="label cursor-pointer justify-between items-center gap-x-4">
-                <div class="flex items-center">
-                  <span class="label-text">{{ $t("install.form.source.quit_before_update") }}</span>
-                  <div class="tooltip" :data-tip="$t('install.form.source.quit_before_update_tips')">
-                    <div class="w-4 h-4 text-secondary-content"><HelpIcon /></div>
-                  </div>
-                </div>
-                <input type="checkbox" class="toggle toggle-warning" v-model="form.quit_before_update" />
-              </label>
             </div>
 
           </form>
@@ -681,7 +672,6 @@ export default {
         // app and is reused on the next install.
         custom_icon_path: "",
         auto_update: false,
-        quit_before_update: false,
       },
       // Preview of the chosen or prefilled custom icon, and its upload state.
       customIconFile: null,
@@ -1192,7 +1182,6 @@ export default {
             filter: selection.filter,
             prerelease: selection.prerelease,
             auto_update: _this.form.auto_update,
-            quit_before_update: _this.device.device_class === "AppleTV" && _this.form.quit_before_update,
             build_id: build.id,
           };
         }
@@ -1541,7 +1530,6 @@ export default {
       const sameSource = !!selection && app?.source?.kind === selection.kind &&
         app.source.url.toLowerCase() === selection.url.toLowerCase();
       this.form.auto_update = sameSource && !!app.source.auto_update;
-      this.form.quit_before_update = sameSource && this.device?.device_class === "AppleTV" && !!app.source.quit_before_update;
     },
     recommendAccount(app) {
       if (app.signing_mode === externalMode) {

@@ -95,21 +95,19 @@ test("matches AltStore filters by bundle identifier", () => {
 test("saves a new variant filter of the same source only with the update", () => {
   const sideload = "(?i)(^|[^a-z0-9])sideload([^a-z0-9]|$)";
   const sideloadly = "(?i)(^|[^a-z0-9])sideloadly([^a-z0-9]|$)";
-  const source = { kind: "github", url: "prehakanson-art/OrivioTVAppleTV", filter: sideload, prerelease: false, auto_update: false, quit_before_update: false };
+  const source = { kind: "github", url: "prehakanson-art/OrivioTVAppleTV", filter: sideload, prerelease: false, auto_update: false };
   const selection = { kind: "github", url: "Prehakanson-art/OrivioTVAppleTV", filter: sideloadly, prerelease: false };
 
   // Only the variant changed: nothing to save before the update.
-  assert.equal(installLinkFilter(source, selection, false, false), null);
+  assert.equal(installLinkFilter(source, selection, false), null);
   // Other settings changed: they are saved with the stored filter.
-  assert.equal(installLinkFilter(source, selection, true, false), sideload);
-  assert.equal(installLinkFilter(source, selection, false, true), sideload);
-  assert.equal(installLinkFilter({ ...source, quit_before_update: true }, selection, false, false), sideload);
-  assert.equal(installLinkFilter(source, { ...selection, prerelease: true }, false, false), sideload);
+  assert.equal(installLinkFilter(source, selection, true), sideload);
+  assert.equal(installLinkFilter(source, { ...selection, prerelease: true }, false), sideload);
   // A new source (or the first one) is saved with the chosen filter.
-  assert.equal(installLinkFilter(source, { ...selection, url: "bobsupra/NuvioTVOS" }, false, false), sideloadly);
-  assert.equal(installLinkFilter({ ...source, kind: "altstore" }, selection, false, false), sideloadly);
-  const untracked = { kind: "", url: "", filter: "", prerelease: false, auto_update: false, quit_before_update: false };
-  assert.equal(installLinkFilter(untracked, selection, false, false), sideloadly);
+  assert.equal(installLinkFilter(source, { ...selection, url: "bobsupra/NuvioTVOS" }, false), sideloadly);
+  assert.equal(installLinkFilter({ ...source, kind: "altstore" }, selection, false), sideloadly);
+  const untracked = { kind: "", url: "", filter: "", prerelease: false, auto_update: false };
+  assert.equal(installLinkFilter(untracked, selection, false), sideloadly);
 });
 
 test("detects a failed update of the latest build", () => {
