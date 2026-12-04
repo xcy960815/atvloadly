@@ -28,21 +28,19 @@ type safeSettingsResponse struct {
 }
 
 func safeSettings() safeSettingsResponse {
-	s := app.Settings
-	update := safeUpdateSettings{}
-	if s != nil {
-		update.CheckInterval = s.Update.CheckInterval
-		update.ReleaseNotify = s.Update.ReleaseNotify
-		update.GitHubTokenSet = app.GitHubTokenConfigured()
-		return safeSettingsResponse{
-			Task:         s.Task,
-			Update:       update,
-			Notification: s.Notification,
-			Network:      s.Network,
-			Advanced:     s.Advanced,
-		}
+	s := app.SettingsSnapshot()
+	update := safeUpdateSettings{
+		CheckInterval:  s.Update.CheckInterval,
+		ReleaseNotify:  s.Update.ReleaseNotify,
+		GitHubTokenSet: app.GitHubTokenConfigured(),
 	}
-	return safeSettingsResponse{Update: update}
+	return safeSettingsResponse{
+		Task:         s.Task,
+		Update:       update,
+		Notification: s.Notification,
+		Network:      s.Network,
+		Advanced:     s.Advanced,
+	}
 }
 
 // updateSettingsRequest accepts the new flat payload and the legacy nested
@@ -65,7 +63,8 @@ func saveUpdateSettings(c *fiber.Ctx, reloadTask func() error) error {
 		return c.Status(http.StatusOK).JSON(apiError("Invalid argument. error: " + err.Error()))
 	}
 
-	interval := app.Settings.Update.CheckInterval
+	current := app.SettingsSnapshot()
+	interval := current.Update.CheckInterval
 	if req.CheckInterval != nil {
 		interval = *req.CheckInterval
 	} else if req.Update != nil && req.Update.CheckInterval != nil {
@@ -76,11 +75,13 @@ func saveUpdateSettings(c *fiber.Ctx, reloadTask func() error) error {
 	default:
 		return c.Status(http.StatusOK).JSON(apiError("invalid check interval"))
 	}
-	app.Settings.Update.CheckInterval = interval
-	// An absent release_notify keeps the current choice.
-	if req.ReleaseNotify != nil {
-		app.Settings.Update.ReleaseNotify = *req.ReleaseNotify
-	}
+	app.MutateSettings(func(s *app.SettingsConfiguration) {
+		s.Update.CheckInterval = interval
+		// An absent release_notify keeps the current choice.
+		if req.ReleaseNotify != nil {
+			s.Update.ReleaseNotify = *req.ReleaseNotify
+		}
+	})
 
 	tokenProvided := req.ClearGitHubToken
 	tokenValue := ""

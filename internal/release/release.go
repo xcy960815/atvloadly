@@ -81,7 +81,8 @@ func Check() error {
 // announce records the version after a successful notification so a failed
 // delivery can be retried on the next check.
 func announce(info Info) {
-	if !app.Settings.Notification.Enabled || !app.Settings.Update.ReleaseNotify || app.Settings.Update.NotifiedRelease == info.Latest {
+	s := app.SettingsSnapshot()
+	if !s.Notification.Enabled || !s.Update.ReleaseNotify || s.Update.NotifiedRelease == info.Latest {
 		return
 	}
 	title := i18n.LocalizeF("notify.release_title", map[string]any{"version": info.Latest})
@@ -90,7 +91,9 @@ func announce(info Info) {
 		log.Err(err).Msg("Failed to send the release notification")
 		return
 	}
-	app.Settings.Update.NotifiedRelease = info.Latest
+	app.MutateSettings(func(cfg *app.SettingsConfiguration) {
+		cfg.Update.NotifiedRelease = info.Latest
+	})
 	app.SaveSettings()
 }
 

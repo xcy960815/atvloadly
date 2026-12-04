@@ -111,7 +111,7 @@ func ApplyLogLevel() {
 	if Config != nil && Config.Log.Level != "" {
 		level = Config.Log.Level
 	}
-	if Settings != nil && Settings.Advanced.DebugMode {
+	if SettingsSnapshot().Advanced.DebugMode {
 		level = "debug"
 	}
 	switch level {

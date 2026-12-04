@@ -215,20 +215,21 @@ func ImportCertificate(email, password string, p12 []byte) error {
 }
 
 func GetRunEnvs() []string {
+	s := app.SettingsSnapshot()
 	envs := []string{}
-	if app.Settings.Network.ProxyEnabled {
-		if app.Settings.Network.HTTPProxy != "" {
-			envs = append(envs, fmt.Sprintf("HTTP_PROXY=%s", app.Settings.Network.HTTPProxy))
-			envs = append(envs, fmt.Sprintf("http_proxy=%s", app.Settings.Network.HTTPProxy))
+	if s.Network.ProxyEnabled {
+		if s.Network.HTTPProxy != "" {
+			envs = append(envs, fmt.Sprintf("HTTP_PROXY=%s", s.Network.HTTPProxy))
+			envs = append(envs, fmt.Sprintf("http_proxy=%s", s.Network.HTTPProxy))
 		}
-		if app.Settings.Network.HTTPSProxy != "" {
-			envs = append(envs, fmt.Sprintf("HTTPS_PROXY=%s", app.Settings.Network.HTTPSProxy))
-			envs = append(envs, fmt.Sprintf("https_proxy=%s", app.Settings.Network.HTTPSProxy))
+		if s.Network.HTTPSProxy != "" {
+			envs = append(envs, fmt.Sprintf("HTTPS_PROXY=%s", s.Network.HTTPSProxy))
+			envs = append(envs, fmt.Sprintf("https_proxy=%s", s.Network.HTTPSProxy))
 		}
 	}
 	// Debug mode makes the signing engine (a Rust binary reading RUST_LOG)
 	// log at debug level.
-	if app.Settings.Advanced.DebugMode {
+	if s.Advanced.DebugMode {
 		envs = append(envs, "RUST_LOG=debug")
 	}
 	return utils.MergeEnvs(os.Environ(), envs)

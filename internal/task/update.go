@@ -56,7 +56,7 @@ func canInstallUpdate(v model.InstalledApp) bool {
 
 // sendSourceNotices sends the findings of an update check in one message.
 func sendSourceNotices(notices []service.SourceNotice) {
-	if len(notices) == 0 || !app.Settings.Notification.Enabled {
+	if len(notices) == 0 || !app.SettingsSnapshot().Notification.Enabled {
 		return
 	}
 

@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/bitxeno/atvloadly/internal/log"
@@ -14,6 +15,11 @@ import (
 var (
 	Settings *SettingsConfiguration
 )
+
+// settingsMu guards every read and write of the fields reachable from
+// Settings once the server is running concurrently (HTTP handlers, the
+// cron/install-queue goroutines and GetRunEnvs all touch it).
+var settingsMu sync.RWMutex
 var saveTimer *time.Timer = time.NewTimer(math.MaxInt64)
 
 const (
@@ -88,6 +94,34 @@ type SettingsConfiguration struct {
 		// log level drops to debug.
 		DebugMode bool `koanf:"debug_mode" json:"debug_mode"`
 	} `koanf:"advanced" json:"advanced"`
+}
+
+// SettingsSnapshot returns a consistent copy of the current settings, safe to
+// read without further synchronization. Every field of SettingsConfiguration
+// is a plain value (no pointers, slices or maps), so the copy is independent
+// of the live struct. Returns a zero-value snapshot when called before
+// InitSettings (Settings is still nil).
+func SettingsSnapshot() SettingsConfiguration {
+	settingsMu.RLock()
+	defer settingsMu.RUnlock()
+	if Settings == nil {
+		return SettingsConfiguration{}
+	}
+	return *Settings
+}
+
+// MutateSettings runs fn with exclusive access to the live settings. Use this
+// for every write after startup so a concurrent SettingsSnapshot never
+// observes a partially updated struct. fn must not call MutateSettings or
+// SettingsSnapshot itself (that would deadlock) and must not retain s beyond
+// the call. A nil Settings (called before InitSettings) is a no-op.
+func MutateSettings(fn func(s *SettingsConfiguration)) {
+	settingsMu.Lock()
+	defer settingsMu.Unlock()
+	if Settings == nil {
+		return
+	}
+	fn(Settings)
 }
 
 func SaveSettings() {

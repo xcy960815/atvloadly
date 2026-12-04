@@ -73,7 +73,7 @@ func Run(opts Options) error {
 	manager.StartDeviceManager()
 	defer manager.StopDeviceManager()
 	// The scheduler repeats the release check with the update check interval.
-	if app.Settings.Update.CheckInterval > 0 {
+	if app.SettingsSnapshot().Update.CheckInterval > 0 {
 		go task.CheckRelease()
 	}
 

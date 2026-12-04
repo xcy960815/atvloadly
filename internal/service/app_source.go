@@ -320,7 +320,7 @@ func CheckSourceUpdates(apps []model.InstalledApp) SourceCheckResult {
 		switch {
 		case isMatchError(err) && (next.CheckError != s.CheckError || next.LatestBuildID != s.LatestBuildID):
 			res.Notices = append(res.Notices, SourceNotice{AppName: app.DisplayName(), Error: next.CheckError})
-		case err == nil && next.UpdateAvailable() && (!s.AutoUpdate || !conf.Settings.Task.Enabled) && next.LatestBuildID != s.LatestBuildID:
+		case err == nil && next.UpdateAvailable() && (!s.AutoUpdate || !conf.SettingsSnapshot().Task.Enabled) && next.LatestBuildID != s.LatestBuildID:
 			res.Notices = append(res.Notices, SourceNotice{AppName: app.DisplayName(), Version: next.LatestVersion})
 		}
 	}

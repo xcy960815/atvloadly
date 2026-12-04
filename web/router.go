@@ -265,15 +265,15 @@ func registerRoutes(fi *fiber.App, reloadTask func() error) {
 
 		switch key {
 		case "notification":
-			app.Settings.Notification = settings.Notification
+			app.MutateSettings(func(s *app.SettingsConfiguration) { s.Notification = settings.Notification })
 		case "network":
-			app.Settings.Network = settings.Network
+			app.MutateSettings(func(s *app.SettingsConfiguration) { s.Network = settings.Network })
 		case "advanced":
-			app.Settings.Advanced = settings.Advanced
+			app.MutateSettings(func(s *app.SettingsConfiguration) { s.Advanced = settings.Advanced })
 			// Apply the new debug mode to the running process immediately.
 			app.ApplyLogLevel()
 		case "task":
-			app.Settings.Task = settings.Task
+			app.MutateSettings(func(s *app.SettingsConfiguration) { s.Task = settings.Task })
 			if err := reloadTask(); err != nil {
 				errMsg := fmt.Sprintf("invalid time format: %s", err.Error())
 				return c.Status(http.StatusOK).JSON(apiError(errMsg))

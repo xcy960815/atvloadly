@@ -110,21 +110,22 @@ func (t *Task) RunSchedule() error {
 		t.c = nil
 	}
 
-	if _, err := cron.ParseStandard(app.Settings.Task.CrodTime); err != nil {
-		log.Err(err).Msgf("Failed to start app refresh scheduled task due to incorrect timing format: %s", app.Settings.Task.CrodTime)
+	s := app.SettingsSnapshot()
+	if _, err := cron.ParseStandard(s.Task.CrodTime); err != nil {
+		log.Err(err).Msgf("Failed to start app refresh scheduled task due to incorrect timing format: %s", s.Task.CrodTime)
 		return err
 	}
 
 	// Recover keeps a panicking job (a refresh or an update check) from
 	// taking the whole service down.
 	t.c = cron.New(cron.WithChain(cron.Recover(cron.DefaultLogger)))
-	if app.Settings.Task.Enabled {
-		if _, err := t.c.AddFunc(app.Settings.Task.CrodTime, t.Run); err != nil {
+	if s.Task.Enabled {
+		if _, err := t.c.AddFunc(s.Task.CrodTime, t.Run); err != nil {
 			t.c = nil
 			return err
 		}
 	}
-	if hours := app.Settings.Update.CheckInterval; hours > 0 {
+	if hours := s.Update.CheckInterval; hours > 0 {
 		if _, err := t.c.AddFunc(updateCheckSpec(hours), t.CheckUpdates); err != nil {
 			t.c = nil
 			return err
@@ -147,12 +148,13 @@ func (t *Task) RunSchedule() error {
 }
 
 func (t *Task) Start() {
-	if app.Settings.Task.Enabled {
-		log.Infof("App refresh scheduled task has started, time: %s", app.Settings.Task.CrodTime)
+	s := app.SettingsSnapshot()
+	if s.Task.Enabled {
+		log.Infof("App refresh scheduled task has started, time: %s", s.Task.CrodTime)
 	} else {
 		log.Warn("App refresh scheduled task is disabled.")
 	}
-	if hours := app.Settings.Update.CheckInterval; hours > 0 {
+	if hours := s.Update.CheckInterval; hours > 0 {
 		log.Infof("App update check scheduled task has started, time: %s", updateCheckSpec(hours))
 	}
 	t.c.Start()
@@ -590,7 +592,7 @@ func (t *Task) completeBatchIfDone() {
 }
 
 func (t *Task) sendBatchNotification(batch *BatchInfo) {
-	if !batch.Notify || !app.Settings.Notification.Enabled {
+	if !batch.Notify || !app.SettingsSnapshot().Notification.Enabled {
 		return
 	}
 
@@ -773,7 +775,7 @@ func selectAutoRefreshApps(apps []model.InstalledApp, advanceDays int) (refresh,
 // autoRefreshApps returns the apps an automatic refresh renews and logs, once
 // per app, the external certificate apps it skips.
 func (t *Task) autoRefreshApps(apps []model.InstalledApp) []model.InstalledApp {
-	refresh, external := selectAutoRefreshApps(apps, app.Settings.Task.AdvanceDays)
+	refresh, external := selectAutoRefreshApps(apps, app.SettingsSnapshot().Task.AdvanceDays)
 	for _, v := range external {
 		if _, logged := t.ExternalSkipLogged.LoadOrStore(v.ID, true); !logged {
 			log.Warnf("App %s is signed with an external certificate and is not refreshed automatically: reinstalling it with the same certificate and provisioning profile does not extend its validity. Replace the provisioning profile or import a new signing identity, then reinstall it.", v.IpaName)
@@ -786,7 +788,8 @@ func (t *Task) autoRefreshDeviceApps(device model.Device) error {
 	if !device.IsIPhone() {
 		return nil
 	}
-	if !app.Settings.Task.Enabled || !app.Settings.Task.IphoneEnabled {
+	s := app.SettingsSnapshot()
+	if !s.Task.Enabled || !s.Task.IphoneEnabled {
 		return nil
 	}
 	return t.refreshDeviceApps(device)

@@ -37,10 +37,7 @@ func ValidateGitHubToken(token string) error {
 
 // sealedGitHubToken returns the sealed blob stored in settings.
 func sealedGitHubToken() string {
-	if Settings == nil {
-		return ""
-	}
-	return strings.TrimSpace(Settings.Update.GitHubToken)
+	return strings.TrimSpace(SettingsSnapshot().Update.GitHubToken)
 }
 
 // GetGitHubToken returns the configured plaintext token, or "" when none is
@@ -82,16 +79,17 @@ func SetGitHubToken(plaintext string) error {
 	if err != nil {
 		return err
 	}
-	Settings.Update.GitHubToken = sealed
+	MutateSettings(func(s *SettingsConfiguration) {
+		s.Update.GitHubToken = sealed
+	})
 	return nil
 }
 
 // DeleteGitHubToken removes the token from the next persisted file.
 func DeleteGitHubToken() {
-	if Settings == nil {
-		return
-	}
-	Settings.Update.GitHubToken = ""
+	MutateSettings(func(s *SettingsConfiguration) {
+		s.Update.GitHubToken = ""
+	})
 }
 
 // CheckGitHubToken reports whether the persisted token can be opened. A
