@@ -86,7 +86,7 @@ func RestartAppleTV(ctx context.Context, udid string) error {
 
 	restartCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
-	if err := runAppleTVRestart(restartCtx, dev); err != nil {
+	if _, err := runAppleTVAction(restartCtx, dev, "restart", ""); err != nil {
 		return err
 	}
 	log.Infof("Requested Apple TV restart for %s", udid)

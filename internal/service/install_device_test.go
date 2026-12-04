@@ -1,9 +1,12 @@
 package service
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/bitxeno/atvloadly/internal/app"
 	"github.com/bitxeno/atvloadly/internal/model"
 )
 
@@ -77,5 +80,35 @@ func TestSelectInstallDevice(t *testing.T) {
 				t.Errorf("device = %q, want %q", got.ID, tt.wantID)
 			}
 		})
+	}
+}
+
+func TestInstallBundleIdentifier(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", root)
+	t.Setenv("APPDATA", root)
+	if err := os.MkdirAll(app.SideloadDataDir(), 0700); err != nil {
+		t.Fatal(err)
+	}
+	accounts := []byte(`{"accounts":{"user":{"email":"user","team_id":"TEAM"}}}`)
+	if err := os.WriteFile(filepath.Join(app.SideloadDataDir(), "accounts.json"), accounts, 0600); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		app  model.InstalledApp
+		want string
+	}{
+		{"Apple ID", model.InstalledApp{Account: "user", BundleIdentifier: "com.example.my_app"}, "com.example.myapp.TEAM"},
+		{"explicit identifier", model.InstalledApp{CustomIdentifier: "com.example.TV.TEAM.TEAM"}, "com.example.TV.TEAM.TEAM"},
+		{"external identity", model.InstalledApp{SigningMode: model.SigningModeExternalCertificate, BundleIdentifier: "com.example.app"}, "com.example.app"},
+		{"external identity with explicit identifier", model.InstalledApp{SigningMode: model.SigningModeExternalCertificate, BundleIdentifier: "com.example.app", CustomIdentifier: "com.example.custom"}, "com.example.custom"},
+		{"missing team", model.InstalledApp{BundleIdentifier: "com.example.store"}, ""},
+	}
+	for _, tc := range tests {
+		got, err := installBundleIdentifier(tc.app)
+		if got != tc.want || (err != nil) != (tc.want == "") {
+			t.Errorf("%s: got %q, %v; want %q", tc.name, got, err, tc.want)
+		}
 	}
 }

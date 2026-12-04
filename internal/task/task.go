@@ -416,15 +416,22 @@ func (t *Task) tryInstallApp(item TaskItem) bool {
 		v.RemoveExtensions = current.RemoveExtensions
 		v.RestartAfterInstall = current.RestartAfterInstall
 	}
+	var prepareNote string
 	if shouldRestartAppleTV(v, refresh) {
-		log.Infof("Restarting Apple TV %s before installing %s", v.UDID, v.IpaName)
-		if err := manager.RestartAppleTV(context.Background(), v.UDID); err != nil {
-			installMgr.WriteLog("Restart Apple TV before install failed: " + err.Error() + "\n")
-			t.handleInstallFailure(item, v, fmt.Errorf("restart Apple TV before install: %w", err))
-			return false
+		note, prepareErr := service.PrepareAppleTVForInstall(context.Background(), v)
+		if prepareErr != nil {
+			prepareNote = fmt.Sprintf("Could not close %s on Apple TV before install: %v. Continuing installation.", v.DisplayName(), prepareErr)
+			log.Warnf("%s", prepareNote)
+		} else {
+			prepareNote = fmt.Sprintf("Before installing %s: %s", v.DisplayName(), note)
+			log.Infof("%s", prepareNote)
 		}
 	}
 	result, err := t.runInternal(v, refresh, installMgr)
+	// The engine resets its captured output at the start of an attempt.
+	if prepareNote != "" {
+		installMgr.WriteLog("\n" + prepareNote + "\n")
+	}
 
 	success := err == nil
 	if success {
@@ -728,8 +735,9 @@ func isSourceUpdate(v model.InstalledApp) bool {
 	return v.ID != 0 && ipa.IsRemoteURL(v.IpaPath)
 }
 
-// shouldRestartAppleTV reports whether the Apple TV is restarted around a full
-// installation of v: a refresh only renews the profiles of the running app.
+// shouldRestartAppleTV reports whether a full installation of v closes the
+// installed app on the Apple TV first and restarts the Apple TV afterwards: a
+// refresh only renews the profiles of the running app.
 func shouldRestartAppleTV(v model.InstalledApp, refresh bool) bool {
 	return !refresh && v.RestartAfterInstall && v.DeviceClass == string(model.DeviceClassAppleTV)
 }

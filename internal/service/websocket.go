@@ -268,31 +268,15 @@ func runInstallMessage(mgr *manager.WebsocketManager, installMgr *manager.Instal
 	manager.ReserveUploadTempFiles(v.IpaPath, v.Icon, v.CustomIconPath)
 	defer manager.ReleaseUploadTempFiles(v.IpaPath, v.Icon, v.CustomIconPath)
 
-	if v.RestartAfterInstall && dev.DeviceClass == string(model.DeviceClassAppleTV) {
-		mgr.WriteMessage("Restarting Apple TV before installation...\n")
-		if err := manager.RestartAppleTV(mgr.Context(), dev.UDID); err != nil {
-			if v.IsExternalSigning() {
-				CleanExternalUpload(v.IpaPath, v.Icon, v.CustomIconPath)
-			} else {
-				installMgr.CleanTempFiles(v.IpaPath, v.Icon, v.CustomIconPath)
-			}
-			mgr.WriteMessage(fmt.Sprintf("ERROR: restart Apple TV before install: %s\n", err.Error()))
-			mgr.WriteMessage("Installation Failed!")
-			return false
+	// HandleInstallMessage only keeps the preference for an Apple TV.
+	if v.RestartAfterInstall {
+		mgr.WriteMessage("Closing the app on Apple TV before installation...\n")
+		if note, err := PrepareAppleTVForInstall(mgr.Context(), v); err != nil {
+			log.Warnf("Could not close %s on Apple TV %s before install: %v", v.IpaName, v.UDID, err)
+			mgr.WriteMessage(fmt.Sprintf("WARNING: could not close the app before installation: %s. Continuing installation.\n", err.Error()))
+		} else {
+			mgr.WriteMessage(note + "\n")
 		}
-		// The restart changed the tunnel port the engine connects to.
-		refreshed, found := manager.GetDeviceByUDID(v.UDID)
-		if !found || refreshed == nil {
-			if v.IsExternalSigning() {
-				CleanExternalUpload(v.IpaPath, v.Icon, v.CustomIconPath)
-			} else {
-				installMgr.CleanTempFiles(v.IpaPath, v.Icon, v.CustomIconPath)
-			}
-			mgr.WriteMessage("ERROR: Apple TV did not reconnect after restarting\n")
-			mgr.WriteMessage("Installation Failed!")
-			return false
-		}
-		dev = refreshed
 	}
 
 	// A manual (Tailscale) device has no mDNS-provided tunnel port; resolve it

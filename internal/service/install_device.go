@@ -1,10 +1,13 @@
 package service
 
 import (
+	"context"
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
+	"github.com/bitxeno/atvloadly/internal/manager"
 	"github.com/bitxeno/atvloadly/internal/model"
 )
 
@@ -60,4 +63,40 @@ func SelectInstallDevice(devices []model.Device, deviceID, deviceType string) (m
 	}
 	sort.Strings(choices)
 	return model.Device{}, fmt.Errorf("several devices are available, device_id is required: %s", strings.Join(choices, ", "))
+}
+
+// Plume strips these characters before appending the Apple developer team ID.
+var invalidAppleIDBundleChars = regexp.MustCompile(`[^a-zA-Z0-9.-]`)
+
+// PrepareAppleTVForInstall closes the copy of v installed on its Apple TV,
+// with its extensions, so the installation can replace it.
+func PrepareAppleTVForInstall(ctx context.Context, v model.InstalledApp) (string, error) {
+	bundleID, err := installBundleIdentifier(v)
+	if err != nil {
+		return "", err
+	}
+	return manager.PrepareAppleTVForInstall(ctx, v.UDID, bundleID)
+}
+
+// installBundleIdentifier returns the main bundle identifier an installation
+// of v puts on the device, as the engine and the external signing plan derive
+// it. In Apple ID mode the bundle identifier of the IPA would match a separate
+// App Store copy.
+func installBundleIdentifier(v model.InstalledApp) (string, error) {
+	if v.CustomIdentifier != "" {
+		return v.CustomIdentifier, nil
+	}
+	if v.IsExternalSigning() {
+		return v.BundleIdentifier, nil
+	}
+	accounts, err := manager.GetAppleAccounts()
+	if err != nil {
+		return "", fmt.Errorf("read signing account: %w", err)
+	}
+	teamID := accounts.Accounts[v.Account].TeamID
+	base := invalidAppleIDBundleChars.ReplaceAllString(v.BundleIdentifier, "")
+	if base == "" || teamID == "" {
+		return "", fmt.Errorf("missing bundle identifier or signing team for the installed app")
+	}
+	return base + "." + teamID, nil
 }
