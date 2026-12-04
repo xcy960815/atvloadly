@@ -46,7 +46,11 @@ type InstallManager struct {
 
 	outputStdout *outputWriter
 
-	stdin io.WriteCloser
+	// stateMu guards cancel and stdin: Write, Close and withRunTimeout can
+	// each run concurrently with Start (e.g. a 2FA code arriving over the
+	// WebSocket while startAppleID is tearing down its stdin pipe).
+	stateMu sync.Mutex
+	stdin   io.WriteCloser
 
 	cancel              context.CancelFunc
 	em                  *event.Manager
@@ -177,11 +181,17 @@ func (t *InstallManager) startAppleID(ctx context.Context, opts InstallOptions) 
 		log.Err(err).Msg("Error creating stdin pipe: ")
 		return err
 	}
+	t.stateMu.Lock()
 	t.stdin = stdinWriter
+	t.stateMu.Unlock()
 	defer func() {
-		_ = stdinReader.Close()
-		_ = t.stdin.Close()
+		// Drop the active pipe before closing it; a late 2FA code write may
+		// safely finish with a closed-pipe error.
+		t.stateMu.Lock()
 		t.stdin = nil
+		t.stateMu.Unlock()
+		_ = stdinWriter.Close()
+		_ = stdinReader.Close()
 	}()
 
 	if err := t.runEngine(ctx, args, app.Config.Server.DataDir, runEnv, stdinReader); err != nil {
@@ -214,10 +224,13 @@ func (t *InstallManager) withRunTimeout(ctx context.Context) context.Context {
 	// Release the previous install context: overwriting t.cancel without
 	// calling it would keep the old 60-minute timeout timer alive until it
 	// fires, leaking the context and its timer on every repeated install.
-	if t.cancel != nil {
-		t.cancel()
-	}
+	t.stateMu.Lock()
+	prev := t.cancel
 	t.cancel = cancel
+	t.stateMu.Unlock()
+	if prev != nil {
+		prev()
+	}
 	return ctx
 }
 
@@ -420,9 +433,12 @@ func isRemotePath(p string) bool {
 }
 
 func (t *InstallManager) Close() {
-	if t.cancel != nil {
-		t.cancel()
-		t.cancel = nil
+	t.stateMu.Lock()
+	cancel := t.cancel
+	t.cancel = nil
+	t.stateMu.Unlock()
+	if cancel != nil {
+		cancel()
 	}
 	if t.em != nil {
 		_ = t.em.CloseWait()
@@ -430,31 +446,21 @@ func (t *InstallManager) Close() {
 }
 
 func (t *InstallManager) OnOutput(fn func(string)) {
-	t.em.On("output", event.ListenerFunc(func(e event.Event) error {
-		fn(e.Get("text").(string))
-		return nil
-	}))
+	registerOutputListener(t.em, fn)
 }
 
 func (t *InstallManager) Write(p []byte) {
-	if t.stdin != nil {
-		_, _ = t.stdin.Write(p)
+	t.stateMu.Lock()
+	writer := t.stdin
+	t.stateMu.Unlock()
+	// Do not hold stateMu during an OS-pipe write: the reader may block.
+	if writer != nil {
+		_, _ = writer.Write(p)
 	}
 }
 
 func (t *InstallManager) ErrorLog() string {
-	data := t.outputStdout.String()
-	if data == "" {
-		return ""
-	}
-
-	var lines []string
-	for _, l := range strings.Split(data, "\n") {
-		if strings.HasPrefix(strings.ToLower(l), "error") {
-			lines = append(lines, l)
-		}
-	}
-	return strings.Join(lines, "\n")
+	return filterErrorLines(t.outputStdout.String())
 }
 
 func (t *InstallManager) IsAccountInvalid() bool {

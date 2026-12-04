@@ -19,8 +19,8 @@ type PairManager struct {
 	runMu   sync.Mutex
 	stateMu sync.Mutex
 
-	outputStdout *pairOutputWriter
-	outputStderr *pairOutputWriter
+	outputStdout *outputWriter
+	outputStderr *outputWriter
 
 	stdin *os.File
 
@@ -31,8 +31,8 @@ type PairManager struct {
 func NewPairManager() *PairManager {
 	em := event.NewManager("output", event.UsePathMode)
 	return &PairManager{
-		outputStdout: newPairOutputWriter(em),
-		outputStderr: newPairOutputWriter(em),
+		outputStdout: newOutputWriter(em),
+		outputStderr: newOutputWriter(em),
 
 		em: em,
 	}
@@ -107,10 +107,7 @@ func (t *PairManager) Close() {
 }
 
 func (t *PairManager) OnOutput(fn func(string)) {
-	t.em.On("output", event.ListenerFunc(func(e event.Event) error {
-		fn(e.Get("text").(string))
-		return nil
-	}))
+	registerOutputListener(t.em, fn)
 }
 
 func (t *PairManager) Write(p []byte) {
@@ -149,29 +146,6 @@ func pairingCheckArgs(ip, port, file string, manual bool) []string {
 		args = append(args, "--manual")
 	}
 	return args
-}
-
-type pairOutputWriter struct {
-	data []byte
-	em   *event.Manager
-}
-
-func newPairOutputWriter(em *event.Manager) *pairOutputWriter {
-	return &pairOutputWriter{
-		em: em,
-	}
-}
-
-func (w *pairOutputWriter) Write(p []byte) (n int, err error) {
-	w.data = append(w.data, p...)
-	w.em.MustFire("output", event.M{"text": string(p)})
-
-	n = len(p)
-	return n, nil
-}
-
-func (w *pairOutputWriter) String() string {
-	return string(w.data)
 }
 
 func ImportPairingFile(ip string, port string, manual bool, data []byte) error {

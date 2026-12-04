@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strings"
 	"sync"
 	"time"
 
@@ -111,10 +110,7 @@ func (t *LoginManager) Close() {
 }
 
 func (t *LoginManager) OnOutput(fn func(string)) {
-	t.em.On("output", event.ListenerFunc(func(e event.Event) error {
-		fn(e.Get("text").(string))
-		return nil
-	}))
+	registerOutputListener(t.em, fn)
 }
 
 func (t *LoginManager) Write(p []byte) {
@@ -129,18 +125,7 @@ func (t *LoginManager) Write(p []byte) {
 }
 
 func (t *LoginManager) ErrorLog() string {
-	data := t.outputStdout.String()
-	if data == "" {
-		return ""
-	}
-
-	var lines []string
-	for _, l := range strings.Split(data, "\n") {
-		if strings.HasPrefix(strings.ToLower(l), "error") {
-			lines = append(lines, l)
-		}
-	}
-	return strings.Join(lines, "\n")
+	return filterErrorLines(t.outputStdout.String())
 }
 
 func (t *LoginManager) OutputLog() string {
